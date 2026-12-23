@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Omniverse" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#FF5A1F</item>
+        <item name="colorPrimaryVariant">#CC3F0C</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#06070B</item>
+        <item name="android:navigationBarColor">#06070B</item>
+        <item name="android:windowBackground">#06070B</item>
+    </style>
+</resources>
