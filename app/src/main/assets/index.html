@@ -3,1827 +3,562 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OMNIVERSE ULTRA — 110+ Real Apps & Instant Cloud Arcade</title>
+  <title>OMNIVERSE GAME CENTER — 100+ Instant Play Games</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-obsidian: #06070b;
-      --bg-card: #0e1119;
-      --accent-orange: #ff5a1f;
-      --accent-cyan: #00d4ff;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-obsidian);
-      color: #f3f4f6;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
+      margin: 0; padding: 0;
+      background: #06070b; color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden; min-height: 100vh;
     }
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
+    .glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
       background:
-        radial-gradient(650px circle at 10% 5%, rgba(255, 90, 31, 0.14), transparent 55%),
-        radial-gradient(550px circle at 90% 15%, rgba(0, 212, 255, 0.11), transparent 55%),
-        radial-gradient(500px circle at 50% 95%, rgba(124, 58, 237, 0.09), transparent 55%);
+        radial-gradient(600px circle at 10% 5%, rgba(255, 90, 31, 0.16), transparent 55%),
+        radial-gradient(500px circle at 90% 18%, rgba(0, 212, 255, 0.12), transparent 55%),
+        radial-gradient(500px circle at 50% 95%, rgba(124, 58, 237, 0.12), transparent 55%);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .glass-panel {
-      background: rgba(14, 17, 25, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-subtle);
+    .glass { background: rgba(13, 16, 24, 0.9); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.08); }
+    .tile {
+      background: linear-gradient(180deg, rgba(24, 30, 46, 0.85), rgba(11, 14, 22, 0.96));
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: transform .15s, border-color .15s;
     }
-    .app-tile {
-      background: linear-gradient(180deg, rgba(22, 27, 40, 0.78) 0%, rgba(12, 15, 23, 0.94) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-    }
-    .app-tile:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 90, 31, 0.5);
-      box-shadow: 0 12px 26px -10px rgba(255, 90, 31, 0.3);
-      background: linear-gradient(180deg, rgba(30, 37, 54, 0.92) 0%, rgba(15, 19, 29, 0.98) 100%);
-    }
-    .app-tile:active { transform: scale(0.96); }
-
-    .game-card {
-      background: linear-gradient(145deg, rgba(24, 29, 44, 0.92), rgba(11, 14, 22, 0.96));
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .game-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(0, 212, 255, 0.55);
-      box-shadow: 0 14px 28px -10px rgba(0, 212, 255, 0.28);
-    }
-    .logo-shell {
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.96);
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.6), 0 8px 18px -6px rgba(0,0,0,0.65);
-      overflow: hidden;
-    }
-    .pill-active {
-      background: linear-gradient(135deg, #ff5a1f 0%, #ff7a33 100%);
-      color: #ffffff;
-      border-color: rgba(255, 122, 51, 0.6);
-      box-shadow: 0 4px 14px -3px rgba(255, 90, 31, 0.45);
-    }
-    .pill-idle {
-      background: rgba(255, 255, 255, 0.04);
-      color: #9ca3af;
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-    .pill-idle:hover {
-      background: rgba(255, 255, 255, 0.09);
-      color: #f3f4f6;
-    }
-    .toast-enter {
-      animation: toastSlide 0.22s ease-out forwards;
-    }
-    @keyframes toastSlide {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
+    .tile:active { transform: scale(0.95); }
+    .tile:hover { border-color: rgba(255,90,31,0.55); }
+    .pill-on { background: linear-gradient(135deg, #ff5a1f, #ff7a33); color: #fff; border-color: #ff7a33; }
+    .pill-off { background: rgba(255,255,255,0.05); color: #9ca3af; border-color: rgba(255,255,255,0.08); }
     canvas { touch-action: none; }
   </style>
 </head>
-<body class="pb-24">
-  <div class="ambient-glow"></div>
+<body class="pb-20">
+  <div class="glow"></div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 glass-panel border-b border-white/10">
-    <div class="max-w-6xl mx-auto px-4 py-3">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Brand -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff5a1f] to-[#ff2d55] flex items-center justify-center shadow-lg shadow-orange-500/25 shrink-0">
-            <i data-lucide="layers" class="w-5 h-5 text-white"></i>
-          </div>
-          <div class="min-w-0">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass border-b border-white/10 px-4 py-3">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff5a1f] to-[#7c3aed] flex items-center justify-center text-lg shadow-lg">🎮</div>
+          <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-black tracking-tight text-white truncate">OMNIVERSE</h1>
-              <span id="totalCountBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ff5a1f]/20 text-[#ff7a45] border border-[#ff5a1f]/30 shrink-0">114 APPS</span>
+              <h1 class="text-base font-black tracking-tight text-white">OMNIVERSE GAMES</h1>
+              <span id="totalBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#ff5a1f]/20 text-[#ff7a45] border border-[#ff5a1f]/30">106 GAMES</span>
             </div>
-            <p class="text-[11px] text-gray-400 truncate">Real Logos • Instant Play Games • Zero Download</p>
+            <p class="text-[11px] text-gray-400">Play 100+ Real Games • Zero Download</p>
           </div>
         </div>
-
-        <!-- Header Actions -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="exportJsonBtn" type="button" title="Copy 110+ Apps JSON for Android WebView"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 transition">
-            <i data-lucide="code-2" class="w-3.5 h-3.5 text-[#00d4ff]"></i>
-            <span>APK JSON</span>
-          </button>
-          <button id="openAddModalBtn" type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff5a1f] hover:bg-[#ff6d38] text-white shadow-md shadow-orange-500/25 transition">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Add App</span>
-          </button>
-        </div>
+        <button id="openAddBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#ff5a1f] text-white text-xs font-bold shadow">+ Add Game</button>
       </div>
 
-      <!-- Search + Launch Mode Row -->
-      <div class="mt-3 flex flex-col sm:flex-row gap-2">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" autocomplete="off"
-            placeholder="Search 110+ apps & games (Instagram, Photopea, Snake, Amazon, UPI...)"
-            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#0a0d14] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ff5a1f]/70 focus:ring-1 focus:ring-[#ff5a1f]/40 transition" />
-          <button id="clearSearchBtn" type="button" aria-label="Clear search"
-            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/10">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between sm:justify-end gap-2">
-          <button id="launchModeBtn" type="button"
-            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#0a0d14] border border-white/10 text-gray-300 hover:border-[#00d4ff]/50 transition">
-            <span id="launchModeDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="launchModeLabel">1-Tap Open</span>
-          </button>
-          <button id="compactToggleBtn" type="button" title="Toggle Grid Density"
-            class="p-2 rounded-xl bg-[#0a0d14] border border-white/10 text-gray-300 hover:text-white hover:border-white/25 transition">
-            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-          </button>
-        </div>
+      <!-- Search -->
+      <div class="mt-3 relative">
+        <input id="searchInput" type="text" placeholder="Search games (Subway, Racing, Cricket, Ludo, FPS, Chess...)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#090c13] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ff5a1f]" />
       </div>
 
-      <!-- Category Filter Pills -->
-      <div id="categoryBar" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <!-- Category Pills -->
+      <div id="catBar" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="relative z-10 max-w-6xl mx-auto px-4 pt-4 space-y-6">
-
-    <!-- INSTANT PLAY CLOUD ARCADE (Plays 100% Inside — Zero Download!) -->
-    <section id="instantArcadeSection">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#00d4ff] animate-pulse"></span>
-          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Instant Play Games</h2>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00d4ff]/15 text-[#00d4ff] border border-[#00d4ff]/30">PLAY INSIDE • NO DOWNLOAD</span>
-        </div>
-        <span class="text-[11px] text-gray-400 hidden sm:inline">6 built-in arcade games</span>
-      </div>
-      <div id="arcadeGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-    </section>
-
-    <!-- Pinned Favorites Strip -->
-    <section id="pinnedSection" class="hidden">
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pt-4 space-y-5">
+    <!-- Offline Built-in Games -->
+    <section id="offlineSection">
       <div class="flex items-center justify-between mb-2.5">
         <div class="flex items-center gap-2">
-          <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Pinned Favorites</h2>
-          <span id="pinnedCount" class="text-[11px] text-gray-500 font-semibold"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Offline Instant Arcade (No Internet Needed)</h2>
         </div>
-        <button id="viewAllFavBtn" type="button" class="text-[11px] font-semibold text-[#00d4ff] hover:underline">Filter Only Favorites</button>
       </div>
-      <div id="pinnedGrid" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="offlineGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
     </section>
 
-    <!-- Recent Strip -->
-    <section id="recentSection" class="hidden">
+    <!-- Favorites Strip -->
+    <section id="favSection" class="hidden">
+      <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">★ Favorite Games</h2>
+      <div id="favStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- All 100+ Real Cloud Games -->
+    <section>
       <div class="flex items-center justify-between mb-2.5">
         <div class="flex items-center gap-2">
-          <i data-lucide="clock" class="w-4 h-4 text-[#00d4ff]"></i>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Recently Opened</h2>
+          <h2 id="catTitle" class="text-sm font-extrabold text-white">All Cloud Games</h2>
+          <span id="countBadge" class="text-xs px-2 py-0.5 rounded bg-white/5 text-gray-400">100</span>
         </div>
-        <button id="clearRecentBtn" type="button" class="text-[11px] font-medium text-gray-500 hover:text-red-400 transition">Clear</button>
+        <span class="text-[10px] text-[#00d4ff] font-semibold">Tap any game to play!</span>
       </div>
-      <div id="recentGrid" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="gamesGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
     </section>
-
-    <!-- Active Category Header -->
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <h2 id="activeCategoryTitle" class="text-sm sm:text-base font-bold text-white">All Real Apps</h2>
-        <span id="showingCount" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-white/5 text-gray-400 border border-white/10">114</span>
-      </div>
-      <div class="flex items-center gap-2 text-[11px] text-gray-400">
-        <span class="hidden sm:inline">Cyan badge = Opens directly inside</span>
-        <button id="infoBannerBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#00d4ff]/10 text-[#00d4ff] border border-[#00d4ff]/25 hover:bg-[#00d4ff]/20 transition font-semibold">
-          <i data-lucide="smartphone" class="w-3 h-3"></i>
-          <span>APK Guide</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Main App Grid -->
-    <section id="appsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3"></section>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden py-14 text-center glass-panel rounded-2xl">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-white/5 flex items-center justify-center mb-3">
-        <i data-lucide="search-x" class="w-6 h-6 text-gray-400"></i>
-      </div>
-      <h3 class="text-sm font-bold text-white">No matching app found</h3>
-      <p class="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Try another keyword or add your own custom app URL right into Omniverse.</p>
-      <div class="mt-4 flex items-center justify-center gap-2">
-        <button id="resetFilterBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition">Show All Apps</button>
-        <button id="emptyAddBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ff5a1f] hover:bg-[#ff6d38] text-white transition">+ Add Custom App</button>
-      </div>
-    </div>
   </main>
 
-  <!-- Bottom Quick Dock -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-white/10">
-    <div class="max-w-xl mx-auto px-3 py-2 flex items-center justify-around">
-      <button type="button" data-nav="All" class="dock-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[#ff5a1f] transition">
-        <i data-lucide="grid" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold">All 110+</span>
-      </button>
-      <button type="button" data-nav="In-App Live" class="dock-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-white transition">
-        <i data-lucide="zap" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold">In-App</span>
-      </button>
-      <button type="button" data-nav="Favorites" class="dock-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-white transition">
-        <i data-lucide="star" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold">Favorites</span>
-      </button>
-      <button type="button" data-nav="AI & Tech" class="dock-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-white transition">
-        <i data-lucide="cpu" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold">AI Hub</span>
-      </button>
-      <button type="button" data-nav="Games" class="dock-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-white transition">
-        <i data-lucide="gamepad-2" class="w-5 h-5"></i>
-        <span class="text-[10px] font-semibold">Games</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- FULLSCREEN IN-APP GAME PLAYER MODAL -->
-  <div id="gamePlayerModal" class="hidden fixed inset-0 z-50 bg-[#05060a]/95 backdrop-blur-md flex flex-col">
-    <div class="glass-panel border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div id="gpIcon" class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-black shrink-0"></div>
-        <div class="min-w-0">
-          <h3 id="gpTitle" class="text-sm font-extrabold text-white truncate">Game</h3>
-          <div class="flex items-center gap-3 text-[11px]">
-            <span class="text-[#00d4ff] font-bold">Score: <span id="gpScore">0</span></span>
-            <span class="text-amber-400 font-bold">Best: <span id="gpBest">0</span></span>
-          </div>
-        </div>
+  <!-- Add Game Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass rounded-2xl p-5 border border-white/15">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold text-white">Add Any Web Game URL</h3>
+        <button id="closeAddBtn" type="button" class="text-gray-400 text-lg font-bold px-2">✕</button>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="gpMuteBtn" type="button" title="Toggle Sound" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10">
-          <i data-lucide="volume-2" class="w-4 h-4"></i>
-        </button>
-        <button id="gpRestartBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#ff5a1f] hover:bg-[#ff6d38] text-white text-xs font-bold transition">Restart</button>
-        <button id="gpCloseBtn" type="button" class="p-2 rounded-lg bg-white/10 hover:bg-red-500/20 text-gray-200 hover:text-red-400 transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Game Stage -->
-    <div id="gpStage" class="flex-1 flex flex-col items-center justify-center p-3 overflow-hidden relative">
-      <canvas id="gpCanvas" class="hidden rounded-2xl border border-white/15 bg-[#090c14] shadow-2xl max-w-full max-h-full"></canvas>
-      <div id="gpDomArea" class="hidden w-full max-w-sm"></div>
-      <div id="gpOverlay" class="hidden absolute inset-0 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">
-        <div class="glass-panel rounded-2xl p-6 text-center max-w-xs w-full border border-[#ff5a1f]/40">
-          <h4 id="gpOverlayTitle" class="text-lg font-black text-white">Game Over</h4>
-          <p id="gpOverlaySub" class="text-xs text-gray-300 mt-1">Final Score: 0</p>
-          <button id="gpOverlayBtn" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-[#ff5a1f] hover:bg-[#ff6d38] text-white text-sm font-bold shadow-lg shadow-orange-500/25">Play Again</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Touch D-Pad Controls for Mobile -->
-    <div id="gpControls" class="hidden px-4 pb-4 pt-1 flex items-center justify-center gap-2 shrink-0">
-      <button type="button" data-dir="left" class="gp-ctrl w-12 h-11 rounded-xl bg-white/10 active:bg-[#ff5a1f] text-white font-bold flex items-center justify-center border border-white/15">◀</button>
-      <div class="flex flex-col gap-1.5">
-        <button type="button" data-dir="up" class="gp-ctrl w-12 h-10 rounded-xl bg-white/10 active:bg-[#ff5a1f] text-white font-bold flex items-center justify-center border border-white/15">▲</button>
-        <button type="button" data-dir="down" class="gp-ctrl w-12 h-10 rounded-xl bg-white/10 active:bg-[#ff5a1f] text-white font-bold flex items-center justify-center border border-white/15">▼</button>
-      </div>
-      <button type="button" data-dir="right" class="gp-ctrl w-12 h-11 rounded-xl bg-white/10 active:bg-[#ff5a1f] text-white font-bold flex items-center justify-center border border-white/15">▶</button>
-    </div>
-  </div>
-
-  <!-- FULLSCREEN IN-APP LIVE WEB VIEWER MODAL (For Embeddable Real Web Apps) -->
-  <div id="inAppViewerModal" class="hidden fixed inset-0 z-50 bg-[#05060a] flex flex-col">
-    <div class="glass-panel border-b border-white/10 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <button id="viewerCloseBtn" type="button" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        </button>
-        <div class="min-w-0">
-          <h3 id="viewerTitle" class="text-xs sm:text-sm font-bold text-white truncate">App</h3>
-          <p id="viewerUrl" class="text-[10px] text-gray-400 truncate"></p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="viewerReloadBtn" type="button" title="Reload" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-gray-300">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-        </button>
-        <a id="viewerExternalBtn" href="https://google.com" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#ff5a1f] hover:bg-[#ff6d38] text-white text-xs font-bold">
-          <span>Full Tab</span>
-          <i data-lucide="external-link" class="w-3 h-3"></i>
-        </a>
-      </div>
-    </div>
-    <div class="flex-1 relative bg-white">
-      <iframe id="viewerFrame" title="Live In-App Viewer" class="w-full h-full border-0" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
-    </div>
-  </div>
-
-  <!-- App Launch / Details Sheet Modal -->
-  <div id="launchModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="w-full max-w-md glass-panel rounded-2xl border border-white/15 p-5 shadow-2xl">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div id="modalAppIcon" class="w-14 h-14 logo-shell flex items-center justify-center shrink-0"></div>
-          <div class="min-w-0">
-            <h3 id="modalAppName" class="text-lg font-extrabold text-white truncate"></h3>
-            <p id="modalAppCat" class="text-xs font-semibold text-[#00d4ff]"></p>
-            <p id="modalAppUrl" class="text-[11px] text-gray-400 truncate mt-0.5"></p>
-          </div>
-        </div>
-        <button id="closeLaunchModalBtn" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <p id="modalAppDesc" class="mt-3 text-xs text-gray-300 leading-relaxed"></p>
-
-      <div class="mt-4 grid grid-cols-2 gap-2">
-        <a id="modalOpenDirectBtn" href="https://google.com" target="_blank" rel="noopener noreferrer"
-          class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#ff5a1f] hover:bg-[#ff6d38] text-white text-sm font-bold shadow-lg shadow-orange-500/25 transition">
-          <i data-lucide="external-link" class="w-4 h-4"></i>
-          <span>Open Real App Now</span>
-        </a>
-        <button id="modalOpenInAppBtn" type="button"
-          class="col-span-2 hidden flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-[#00d4ff]/15 hover:bg-[#00d4ff]/25 border border-[#00d4ff]/35 text-[#00d4ff] text-xs font-bold transition">
-          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-          <span>Open Inside Omniverse</span>
-        </button>
-        <button id="modalFavBtn" type="button"
-          class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition">
-          <i data-lucide="star" class="w-3.5 h-3.5"></i>
-          <span id="modalFavText">Pin Favorite</span>
-        </button>
-        <button id="modalCopyUrlBtn" type="button"
-          class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-          <span>Copy Link</span>
-        </button>
-      </div>
-
-      <button id="modalDeleteCustomBtn" type="button"
-        class="hidden mt-2.5 w-full py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-semibold text-red-400 transition">
-        Remove Custom App
-      </button>
-    </div>
-  </div>
-
-  <!-- Add Custom App Modal -->
-  <div id="addAppModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="w-full max-w-md glass-panel rounded-2xl border border-white/15 p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-[#ff5a1f]/20 text-[#ff5a1f] flex items-center justify-center">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-base font-bold text-white">Add Any Real App / Website</h3>
-        </div>
-        <button id="closeAddModalBtn" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <form id="addAppForm" class="space-y-3">
-        <div>
-          <label for="customName" class="block text-xs font-semibold text-gray-300 mb-1">App Name</label>
-          <input id="customName" type="text" required maxlength="28" placeholder="e.g., Veltrix Firewall, My College Portal"
-            class="w-full px-3 py-2 rounded-xl bg-[#0a0d14] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ff5a1f]" />
-        </div>
-        <div>
-          <label for="customUrl" class="block text-xs font-semibold text-gray-300 mb-1">App Website URL (Auto-fetches real logo!)</label>
-          <input id="customUrl" type="text" required placeholder="https://veltrixclaud.vercel.app"
-            class="w-full px-3 py-2 rounded-xl bg-[#0a0d14] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#ff5a1f]" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="customCategory" class="block text-xs font-semibold text-gray-300 mb-1">Category</label>
-            <select id="customCategory"
-              class="w-full px-3 py-2 rounded-xl bg-[#0a0d14] border border-white/10 text-sm text-white focus:outline-none focus:border-[#ff5a1f]">
-              <option value="Social">Social</option>
-              <option value="Video & Music">Video & Music</option>
-              <option value="Shopping">Shopping</option>
-              <option value="Food & Travel">Food & Travel</option>
-              <option value="AI & Tech" selected>AI & Tech</option>
-              <option value="Finance">Finance</option>
-              <option value="Study & Tools">Study & Tools</option>
-              <option value="India Govt">India Govt</option>
-              <option value="News & Sports">News & Sports</option>
-              <option value="Games">Games</option>
-            </select>
-          </div>
-          <div>
-            <label for="customBadge" class="block text-xs font-semibold text-gray-300 mb-1">Fallback Text</label>
-            <input id="customBadge" type="text" maxlength="3" placeholder="VX"
-              class="w-full px-3 py-2 rounded-xl bg-[#0a0d14] border border-white/10 text-sm text-white placeholder-gray-500 uppercase focus:outline-none focus:border-[#ff5a1f]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-300 mb-1.5">Fallback Accent Color</label>
-          <div id="colorPickerRow" class="flex items-center gap-2 flex-wrap"></div>
-        </div>
-        <button type="submit"
-          class="w-full mt-2 py-2.5 rounded-xl bg-[#ff5a1f] hover:bg-[#ff6d38] text-white text-sm font-bold shadow-lg shadow-orange-500/25 transition">
-          Save App to Omniverse
-        </button>
+      <form id="addForm" class="space-y-3">
+        <input id="gName" required placeholder="Game Name (e.g. Free Fire Web / Ludo)" class="w-full px-3 py-2 rounded-xl bg-[#090c13] border border-white/10 text-sm text-white" />
+        <input id="gUrl" required placeholder="https://poki.com/en/g/..." class="w-full px-3 py-2 rounded-xl bg-[#090c13] border border-white/10 text-sm text-white" />
+        <select id="gCat" class="w-full px-3 py-2 rounded-xl bg-[#090c13] border border-white/10 text-sm text-white">
+          <option>Trending</option><option>Racing</option><option>Action & FPS</option>
+          <option>Multiplayer .io</option><option>Sports</option><option>Arcade & Runner</option>
+          <option>Puzzle & Board</option><option>Game Portals</option>
+        </select>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#ff5a1f] text-white text-sm font-bold">Add to Game Center</button>
       </form>
     </div>
   </div>
 
-  <!-- Android APK / WebView Guide Modal -->
-  <div id="apkGuideModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="w-full max-w-md glass-panel rounded-2xl border border-white/15 p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-[#00d4ff]/15 text-[#00d4ff] flex items-center justify-center">
-            <i data-lucide="smartphone" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-base font-bold text-white">Real Android APK Architecture</h3>
+  <!-- Built-in Offline Game Modal -->
+  <div id="gpModal" class="hidden fixed inset-0 z-50 bg-[#05060a] flex flex-col">
+    <div class="glass px-4 py-2.5 flex items-center justify-between border-b border-white/10">
+      <div>
+        <div id="gpTitle" class="text-sm font-extrabold text-white">Game</div>
+        <div class="text-[11px] text-[#00d4ff] font-bold">Score: <span id="gpScore">0</span> | Best: <span id="gpBest">0</span></div>
+      </div>
+      <div class="flex gap-2">
+        <button id="gpRestart" type="button" class="px-3 py-1 rounded-lg bg-[#ff5a1f] text-white text-xs font-bold">Restart</button>
+        <button id="gpClose" type="button" class="px-3 py-1 rounded-lg bg-white/10 text-white text-xs font-bold">✕</button>
+      </div>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center p-3 relative overflow-hidden">
+      <canvas id="gpCanvas" class="hidden rounded-2xl border border-white/15 bg-[#090c14]"></canvas>
+      <div id="gpDom" class="hidden w-full max-w-sm"></div>
+      <div id="gpOver" class="hidden absolute inset-0 bg-black/70 flex items-center justify-center p-4">
+        <div class="glass rounded-2xl p-6 text-center max-w-xs w-full border border-[#ff5a1f]/40">
+          <h4 id="gpOverTitle" class="text-lg font-black text-white">Game Over</h4>
+          <p id="gpOverSub" class="text-xs text-gray-300 mt-1"></p>
+          <button id="gpOverBtn" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-[#ff5a1f] text-white text-sm font-bold">Play Again</button>
         </div>
-        <button id="closeApkModalBtn" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
       </div>
-      <div class="space-y-2.5 text-xs text-gray-300 leading-relaxed">
-        <p><strong class="text-white">1. Instant In-App Play:</strong> The 6 Instant Arcade Games and all <span class="text-[#00d4ff] font-semibold">IN-APP</span> web apps (Photopea, Excalidraw, Wikipedia, Desmos, etc.) run directly inside Omniverse right now with zero downloads.</p>
-        <p><strong class="text-white">2. Major Sites on Web vs APK:</strong> Instagram, YouTube, WhatsApp, and Amazon block browser embedding for security, so they open in a new tab here. Package this exact HTML + JSON into an Android WebView / Custom Tabs APK, and all 110+ apps open directly inside your APK.</p>
+    </div>
+    <div id="gpPad" class="hidden pb-4 flex items-center justify-center gap-2">
+      <button data-dir="left" class="gp-btn w-12 h-11 rounded-xl bg-white/10 text-white font-bold">◀</button>
+      <div class="flex flex-col gap-1.5">
+        <button data-dir="up" class="gp-btn w-12 h-10 rounded-xl bg-white/10 text-white font-bold">▲</button>
+        <button data-dir="down" class="gp-btn w-12 h-10 rounded-xl bg-white/10 text-white font-bold">▼</button>
       </div>
-      <div class="mt-4 flex gap-2">
-        <button id="copyJsonFromModalBtn" type="button"
-          class="flex-1 py-2.5 rounded-xl bg-[#00d4ff]/15 hover:bg-[#00d4ff]/25 border border-[#00d4ff]/30 text-[#00d4ff] text-xs font-bold transition">
-          Copy 110+ Apps JSON
-        </button>
-        <button id="doneApkModalBtn" type="button"
-          class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition">
-          Got it
-        </button>
-      </div>
+      <button data-dir="right" class="gp-btn w-12 h-11 rounded-xl bg-white/10 text-white font-bold">▶</button>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#161b27] border border-[#ff5a1f]/50 text-xs font-semibold text-white shadow-xl whitespace-nowrap"></div>
-
   <script>
-    // ===== 6 BUILT-IN INSTANT PLAY ARCADE GAMES (ZERO DOWNLOAD, 100% IN-APP) =====
-    const INSTANT_GAMES = [
-      { id: "space", name: "Space Striker", sub: "Laser Shooter", icon: "🚀", grad: "from-orange-500 to-rose-600", tag: "ACTION" },
-      { id: "snake", name: "Cyber Snake", sub: "Neon Classic", icon: "🐍", grad: "from-emerald-500 to-teal-600", tag: "ARCADE" },
-      { id: "brick", name: "Brick Smash", sub: "Neon Breaker", icon: "🧱", grad: "from-cyan-500 to-blue-600", tag: "SKILL" },
-      { id: "flappy", name: "Flappy Neon", sub: "1-Tap Fly", icon: "⚡", grad: "from-amber-400 to-orange-600", tag: "FAST" },
-      { id: "g2048", name: "2048 Nitro", sub: "Merge Puzzle", icon: "🔢", grad: "from-violet-500 to-fuchsia-600", tag: "PUZZLE" },
-      { id: "memory", name: "Memory Flip", sub: "Speed Match", icon: "🃏", grad: "from-pink-500 to-purple-600", tag: "BRAIN" }
+    const OFFLINE_GAMES = [
+      { id: "space", name: "Space Striker", icon: "🚀", grad: "from-orange-500 to-rose-600" },
+      { id: "snake", name: "Cyber Snake", icon: "🐍", grad: "from-emerald-500 to-teal-600" },
+      { id: "brick", name: "Brick Smash", icon: "🧱", grad: "from-cyan-500 to-blue-600" },
+      { id: "flappy", name: "Flappy Neon", icon: "⚡", grad: "from-amber-400 to-orange-600" },
+      { id: "g2048", name: "2048 Nitro", icon: "🔢", grad: "from-violet-500 to-fuchsia-600" },
+      { id: "memory", name: "Memory Flip", icon: "🃏", grad: "from-pink-500 to-purple-600" }
     ];
 
-    // ===== 114 REAL APPS WITH REAL OFFICIAL LOGOS =====
-    const BUILTIN_APPS = [
-      // Embeddable In-App Live Tools (6)
-      { id: "photopea", name: "Photopea", cat: "Study & Tools", url: "https://www.photopea.com", badge: "PP", color: "#18A497", tags: "photoshop editor psd in-app", embeddable: true },
-      { id: "excalidraw", name: "Excalidraw", cat: "Study & Tools", url: "https://excalidraw.com", badge: "EX", color: "#6965DB", tags: "whiteboard diagram draw in-app", embeddable: true },
-      { id: "wikipedia", name: "Wikipedia", cat: "Study & Tools", url: "https://en.m.wikipedia.org", badge: "W", color: "#374151", tags: "encyclopedia study facts in-app", embeddable: true },
-      { id: "desmos", name: "Desmos Graph", cat: "Study & Tools", url: "https://www.desmos.com/calculator", badge: "DM", color: "#16A34A", tags: "math graphing calculator jee cet in-app", embeddable: true },
-      { id: "archive", name: "Web Archive", cat: "Study & Tools", url: "https://archive.org", badge: "IA", color: "#1F2937", tags: "free books library movies in-app", embeddable: true },
-      { id: "slowroads", name: "Slow Roads", cat: "Games", url: "https://slowroads.io", badge: "SR", color: "#0EA5E9", tags: "3d driving endless car game in-app", embeddable: true },
+    // 100 REAL INSTANT-PLAY ONLINE GAMES (ZERO DOWNLOAD!)
+    const CLOUD_GAMES = [
+      // Trending (15)
+      { id: "subwaysurfers", name: "Subway Surfers", cat: "Trending", url: "https://poki.com/en/g/subway-surfers", icon: "🏃", color: "#F59E0B" },
+      { id: "templerun2", name: "Temple Run 2", cat: "Trending", url: "https://poki.com/en/g/temple-run-2", icon: "🗿", color: "#D97706" },
+      { id: "stickmanhook", name: "Stickman Hook", cat: "Trending", url: "https://poki.com/en/g/stickman-hook", icon: "🕸️", color: "#EF4444" },
+      { id: "motox3m", name: "Moto X3M", cat: "Trending", url: "https://poki.com/en/g/moto-x3m", icon: "🏍️", color: "#F97316" },
+      { id: "smashkarts", name: "Smash Karts 3D", cat: "Trending", url: "https://smashkarts.io", icon: "🏎️", color: "#3B82F6", land: true },
+      { id: "krunker", name: "Krunker FPS", cat: "Trending", url: "https://krunker.io", icon: "🔫", color: "#EAB308", land: true },
+      { id: "slither", name: "Slither.io", cat: "Trending", url: "https://slither.io", icon: "🐍", color: "#10B981", land: true },
+      { id: "paperio2", name: "Paper.io 2", cat: "Trending", url: "https://paper-io.com", icon: "🟦", color: "#06B6D4" },
+      { id: "holeio", name: "Hole.io", cat: "Trending", url: "https://hole-io.com", icon: "🕳️", color: "#6366F1" },
+      { id: "slowroads", name: "Slow Roads 3D", cat: "Trending", url: "https://slowroads.io", icon: "🚗", color: "#0EA5E9", land: true },
+      { id: "polytrack", name: "PolyTrack 3D", cat: "Trending", url: "https://www.kodub.com/apps/polytrack", icon: "🏁", color: "#EC4899", land: true },
+      { id: "shellshock", name: "Shell Shockers", cat: "Trending", url: "https://shellshock.io", icon: "🥚", color: "#F43F5E", land: true },
+      { id: "drifthunters", name: "Drift Hunters", cat: "Trending", url: "https://www.crazygames.com/game/drift-hunters", icon: "💨", color: "#DC2626", land: true },
+      { id: "hillclimb", name: "Hill Climb", cat: "Trending", url: "https://poki.com/en/g/drive-mad", icon: "🚙", color: "#EA580C", land: true },
+      { id: "ludohero", name: "Ludo Hero", cat: "Trending", url: "https://poki.com/en/g/ludo-hero", icon: "🎲", color: "#22C55E" },
 
-      // Social (12)
-      { id: "whatsapp", name: "WhatsApp", cat: "Social", url: "https://web.whatsapp.com", badge: "WA", color: "#25D366", tags: "chat message call status" },
-      { id: "instagram", name: "Instagram", cat: "Social", url: "https://www.instagram.com", badge: "IG", color: "#E1306C", tags: "reels photos stories social" },
-      { id: "facebook", name: "Facebook", cat: "Social", url: "https://m.facebook.com", badge: "fb", color: "#1877F2", tags: "meta social feed" },
-      { id: "x", name: "X (Twitter)", cat: "Social", url: "https://x.com", badge: "X", color: "#1F2937", tags: "tweets news microblog" },
-      { id: "telegram", name: "Telegram", cat: "Social", url: "https://web.telegram.org", badge: "TG", color: "#229ED9", tags: "channels groups chat" },
-      { id: "snapchat", name: "Snapchat", cat: "Social", url: "https://web.snapchat.com", badge: "SC", color: "#EAB308", tags: "snaps streaks camera" },
-      { id: "linkedin", name: "LinkedIn", cat: "Social", url: "https://www.linkedin.com", badge: "in", color: "#0A66C2", tags: "jobs career network" },
-      { id: "reddit", name: "Reddit", cat: "Social", url: "https://www.reddit.com", badge: "RD", color: "#FF4500", tags: "communities forums memes" },
-      { id: "discord", name: "Discord", cat: "Social", url: "https://discord.com/app", badge: "DC", color: "#5865F2", tags: "gaming voice servers" },
-      { id: "pinterest", name: "Pinterest", cat: "Social", url: "https://www.pinterest.com", badge: "P", color: "#E60023", tags: "ideas wallpapers design" },
-      { id: "threads", name: "Threads", cat: "Social", url: "https://www.threads.net", badge: "@", color: "#27272A", tags: "meta text social" },
-      { id: "quora", name: "Quora", cat: "Social", url: "https://www.quora.com", badge: "Q", color: "#B92B27", tags: "questions answers" },
+      // Racing (14)
+      { id: "madalin", name: "Madalin Stunt 3", cat: "Racing", url: "https://www.crazygames.com/game/madalin-stunt-cars-3", icon: "🏎️", color: "#EF4444", land: true },
+      { id: "driftboss", name: "Drift Boss", cat: "Racing", url: "https://www.crazygames.com/game/drift-boss", icon: "🚘", color: "#F59E0B" },
+      { id: "burnoutdrift", name: "Burnout Drift", cat: "Racing", url: "https://www.crazygames.com/game/burnout-drift", icon: "🔥", color: "#DC2626", land: true },
+      { id: "trafficrider", name: "Traffic Rider", cat: "Racing", url: "https://www.crazygames.com/game/super-bike-the-champion", icon: "🏍️", color: "#2563EB", land: true },
+      { id: "hexgl", name: "HexGL 3D", cat: "Racing", url: "https://hexgl.bkcore.com/play/", icon: "🚀", color: "#00D4FF", land: true },
+      { id: "citycar", name: "City Car Drive", cat: "Racing", url: "https://poki.com/en/g/city-car-driving-stunt-master", icon: "🚕", color: "#F97316", land: true },
+      { id: "rallypoint", name: "Rally Point 4", cat: "Racing", url: "https://www.crazygames.com/game/rally-racer-dirt", icon: "🏁", color: "#D97706", land: true },
+      { id: "parkingfury", name: "Parking Fury 3D", cat: "Racing", url: "https://www.crazygames.com/game/parking-fury-3d-night-thief", icon: "🅿️", color: "#6366F1", land: true },
+      { id: "motox3m2", name: "Moto X3M Pool", cat: "Racing", url: "https://poki.com/en/g/moto-x3m-5-pool-party", icon: "🌊", color: "#06B6D4", land: true },
+      { id: "motox3mw", name: "Moto X3M Winter", cat: "Racing", url: "https://poki.com/en/g/moto-x3m-winter", icon: "❄️", color: "#38BDF8", land: true },
+      { id: "eggycar", name: "Eggy Car", cat: "Racing", url: "https://www.crazygames.com/game/eggy-car", icon: "🥚", color: "#FACC15", land: true },
+      { id: "mr_racer", name: "Mr Racer", cat: "Racing", url: "https://www.crazygames.com/game/mr-racer---car-racing", icon: "🏎️", color: "#E11D48", land: true },
+      { id: "highwayracer", name: "Highway Racer", cat: "Racing", url: "https://www.crazygames.com/game/highway-racer", icon: "🛣️", color: "#8B5CF6", land: true },
+      { id: "stuntbike", name: "Stunt Bike X", cat: "Racing", url: "https://poki.com/en/g/stunt-bike-extreme", icon: "🚵", color: "#10B981", land: true },
 
-      // Video & Music (12)
-      { id: "youtube", name: "YouTube", cat: "Video & Music", url: "https://m.youtube.com", badge: "YT", color: "#FF0000", tags: "videos shorts streaming" },
-      { id: "ytmusic", name: "YT Music", cat: "Video & Music", url: "https://music.youtube.com", badge: "YM", color: "#DC2626", tags: "songs audio playlist" },
-      { id: "spotify", name: "Spotify", cat: "Video & Music", url: "https://open.spotify.com", badge: "SP", color: "#1DB954", tags: "music podcasts songs" },
-      { id: "jiocinema", name: "JioCinema", cat: "Video & Music", url: "https://www.jiocinema.com", badge: "JC", color: "#D9008D", tags: "ipl cricket movies ott" },
-      { id: "hotstar", name: "Hotstar", cat: "Video & Music", url: "https://www.hotstar.com/in", badge: "HS", color: "#0F3D91", tags: "disney cricket movies ott" },
-      { id: "netflix", name: "Netflix", cat: "Video & Music", url: "https://www.netflix.com/in", badge: "N", color: "#E50914", tags: "webseries movies ott" },
-      { id: "primevideo", name: "Prime Video", cat: "Video & Music", url: "https://www.primevideo.com", badge: "PV", color: "#00A8E1", tags: "amazon movies series" },
-      { id: "sonyliv", name: "SonyLIV", cat: "Video & Music", url: "https://www.sonyliv.com", badge: "SL", color: "#4F46E5", tags: "shark tank tv sports" },
-      { id: "zee5", name: "ZEE5", cat: "Video & Music", url: "https://www.zee5.com", badge: "Z5", color: "#7C3AED", tags: "marathi hindi serials" },
-      { id: "mxplayer", name: "MX Player", cat: "Video & Music", url: "https://www.mxplayer.in", badge: "MX", color: "#2563EB", tags: "free movies drama" },
-      { id: "jiosaavn", name: "JioSaavn", cat: "Video & Music", url: "https://www.jiosaavn.com", badge: "JS", color: "#10B981", tags: "marathi hindi songs" },
-      { id: "soundcloud", name: "SoundCloud", cat: "Video & Music", url: "https://soundcloud.com", badge: "SC", color: "#FF5500", tags: "indie beats remix" },
+      // Action & FPS (14)
+      { id: "venge", name: "Venge.io FPS", cat: "Action & FPS", url: "https://venge.io", icon: "🎯", color: "#EF4444", land: true },
+      { id: "kirka", name: "Kirka.io FPS", cat: "Action & FPS", url: "https://kirka.io", icon: "🔫", color: "#F97316", land: true },
+      { id: "1v1lol", name: "1v1.LOL Battle", cat: "Action & FPS", url: "https://1v1.lol", icon: "🏗️", color: "#3B82F6", land: true },
+      { id: "evio", name: "Ev.io Cyber FPS", cat: "Action & FPS", url: "https://ev.io", icon: "🤖", color: "#06B6D4", land: true },
+      { id: "deadshot", name: "Deadshot.io", cat: "Action & FPS", url: "https://deadshot.io", icon: "💀", color: "#DC2626", land: true },
+      { id: "voxiom", name: "Voxiom.io", cat: "Action & FPS", url: "https://voxiom.io", icon: "⛏️", color: "#16A34A", land: true },
+      { id: "zombsroyale", name: "Zombs Royale", cat: "Action & FPS", url: "https://zombsroyale.io", icon: "🧟", color: "#84CC16", land: true },
+      { id: "bulletforce", name: "Bullet Force", cat: "Action & FPS", url: "https://www.crazygames.com/game/bullet-force-multiplayer", icon: "💥", color: "#B91C1C", land: true },
+      { id: "forwardassault", name: "Forward Assault", cat: "Action & FPS", url: "https://www.crazygames.com/game/forward-assault", icon: "🎖️", color: "#475569", land: true },
+      { id: "rooftopsnipers", name: "Rooftop Snipers", cat: "Action & FPS", url: "https://poki.com/en/g/rooftop-snipers", icon: "🔭", color: "#F59E0B", land: true },
+      { id: "stickmerge", name: "Stick Merge", cat: "Action & FPS", url: "https://poki.com/en/g/stick-merge", icon: "🏹", color: "#EA580C" },
+      { id: "shadowfight", name: "Ninja Hands", cat: "Action & FPS", url: "https://www.crazygames.com/game/ninja-hands", icon: "🥷", color: "#7C3AED", land: true },
+      { id: "maskedforces", name: "Masked Forces", cat: "Action & FPS", url: "https://www.crazygames.com/game/masked-forces", icon: "🪖", color: "#334155", land: true },
+      { id: "narrowone", name: "Narrow One", cat: "Action & FPS", url: "https://poki.com/en/g/narrow-one", icon: "🏹", color: "#0D9488", land: true },
 
-      // Shopping (12)
-      { id: "amazon", name: "Amazon IN", cat: "Shopping", url: "https://www.amazon.in", badge: "AZ", color: "#FF9900", tags: "ecommerce mobiles deals" },
-      { id: "flipkart", name: "Flipkart", cat: "Shopping", url: "https://www.flipkart.com", badge: "FK", color: "#2874F0", tags: "shopping india electronics" },
-      { id: "meesho", name: "Meesho", cat: "Shopping", url: "https://www.meesho.com", badge: "MS", color: "#F43397", tags: "cheap fashion reselling" },
-      { id: "myntra", name: "Myntra", cat: "Shopping", url: "https://www.myntra.com", badge: "MY", color: "#FF3F6C", tags: "clothes shoes fashion" },
-      { id: "ajio", name: "Ajio", cat: "Shopping", url: "https://www.ajio.com", badge: "AJ", color: "#2C4152", tags: "reliance fashion brands" },
-      { id: "blinkit", name: "Blinkit", cat: "Shopping", url: "https://blinkit.com", badge: "BK", color: "#CA8A04", tags: "10 min grocery delivery" },
-      { id: "zepto", name: "Zepto", cat: "Shopping", url: "https://www.zeptonow.com", badge: "ZP", color: "#6D28D9", tags: "instant grocery snacks" },
-      { id: "bigbasket", name: "BigBasket", cat: "Shopping", url: "https://www.bigbasket.com", badge: "BB", color: "#65A30D", tags: "tata vegetables grocery" },
-      { id: "nykaa", name: "Nykaa", cat: "Shopping", url: "https://www.nykaa.com", badge: "NY", color: "#FC2779", tags: "beauty skincare grooming" },
-      { id: "jiomart", name: "JioMart", cat: "Shopping", url: "https://www.jiomart.com", badge: "JM", color: "#0078AD", tags: "kirana grocery electronics" },
-      { id: "snapdeal", name: "Snapdeal", cat: "Shopping", url: "https://www.snapdeal.com", badge: "SD", color: "#E40046", tags: "budget deals shopping" },
-      { id: "olx", name: "OLX India", cat: "Shopping", url: "https://www.olx.in", badge: "OLX", color: "#002F34", tags: "second hand buy sell" },
+      // Multiplayer .io (12)
+      { id: "agario", name: "Agar.io", cat: "Multiplayer .io", url: "https://agar.io", icon: "⚪", color: "#22C55E", land: true },
+      { id: "diepio", name: "Diep.io Tanks", cat: "Multiplayer .io", url: "https://diep.io", icon: "🔵", color: "#0EA5E9", land: true },
+      { id: "wormate", name: "Wormate.io", cat: "Multiplayer .io", url: "https://wormate.io", icon: "🪱", color: "#EC4899", land: true },
+      { id: "wingsio", name: "Wings.io Jets", cat: "Multiplayer .io", url: "https://wings.io", icon: "✈️", color: "#3B82F6", land: true },
+      { id: "lordzio", name: "Lordz.io War", cat: "Multiplayer .io", url: "https://lordz.io", icon: "👑", color: "#EAB308", land: true },
+      { id: "skribbl", name: "Skribbl.io Draw", cat: "Multiplayer .io", url: "https://skribbl.io", icon: "🎨", color: "#2563EB" },
+      { id: "gartic", name: "Gartic Phone", cat: "Multiplayer .io", url: "https://garticphone.com", icon: "📞", color: "#7C3AED" },
+      { id: "stumble", name: "LolBeans Race", cat: "Multiplayer .io", url: "https://lolbeans.io", icon: "🫘", color: "#F43F5E", land: true },
+      { id: "bloxd", name: "Bloxd.io Craft", cat: "Multiplayer .io", url: "https://bloxd.io", icon: "🧱", color: "#10B981", land: true },
+      { id: "surviv", name: "Suroi.io Battle", cat: "Multiplayer .io", url: "https://suroi.io", icon: "🪂", color: "#65A30D", land: true },
+      { id: "territorial", name: "Territorial.io", cat: "Multiplayer .io", url: "https://territorial.io", icon: "🗺️", color: "#0284C7", land: true },
+      { id: "snowbattle", name: "Snowball.io", cat: "Multiplayer .io", url: "https://snowball-io.io", icon: "⛄", color: "#38BDF8" },
 
-      // Food & Travel (10)
-      { id: "zomato", name: "Zomato", cat: "Food & Travel", url: "https://www.zomato.com", badge: "ZM", color: "#E23744", tags: "food delivery restaurants" },
-      { id: "swiggy", name: "Swiggy", cat: "Food & Travel", url: "https://www.swiggy.com", badge: "SW", color: "#FC8019", tags: "food instamart dineout" },
-      { id: "dominos", name: "Domino's", cat: "Food & Travel", url: "https://pizzaonline.dominos.co.in", badge: "DM", color: "#006491", tags: "pizza delivery" },
-      { id: "irctc", name: "IRCTC Rail", cat: "Food & Travel", url: "https://www.irctc.co.in", badge: "IR", color: "#213D77", tags: "train ticket pnr railway" },
-      { id: "makemytrip", name: "MakeMyTrip", cat: "Food & Travel", url: "https://www.makemytrip.com", badge: "MMT", color: "#E72E2E", tags: "flights hotels holiday" },
-      { id: "goibibo", name: "Goibibo", cat: "Food & Travel", url: "https://www.goibibo.com", badge: "GO", color: "#EC5B24", tags: "bus train flight hotel" },
-      { id: "redbus", name: "redBus", cat: "Food & Travel", url: "https://www.redbus.in", badge: "RB", color: "#D84E55", tags: "bus booking maharashtra" },
-      { id: "uber", name: "Uber", cat: "Food & Travel", url: "https://m.uber.com", badge: "UB", color: "#18181B", tags: "cab auto bike ride" },
-      { id: "ola", name: "Ola Cabs", cat: "Food & Travel", url: "https://book.olacabs.com", badge: "OLA", color: "#84CC16", tags: "auto cab ride" },
-      { id: "gmaps", name: "Google Maps", cat: "Food & Travel", url: "https://maps.google.com", badge: "MAP", color: "#34A853", tags: "navigation directions traffic" },
+      // Sports & Cricket (12)
+      { id: "cricketwc", name: "Cricket World", cat: "Sports", url: "https://www.crazygames.com/game/cricket-world-cup", icon: "🏏", color: "#16A34A", land: true },
+      { id: "cricketsuper", name: "Cricket Stars", cat: "Sports", url: "https://poki.com/en/g/cricket-world-cup", icon: "🏆", color: "#059669" },
+      { id: "8ballpool", name: "8 Ball Billiards", cat: "Sports", url: "https://www.crazygames.com/game/8-ball-billiards-classic", icon: "🎱", color: "#1E293B", land: true },
+      { id: "bballstars", name: "Basketball Stars", cat: "Sports", url: "https://poki.com/en/g/basketball-stars", icon: "🏀", color: "#EA580C", land: true },
+      { id: "soccer", name: "Soccer Skills", cat: "Sports", url: "https://poki.com/en/g/soccer-skills-world-cup", icon: "⚽", color: "#22C55E", land: true },
+      { id: "penalty", name: "Penalty Shoot", cat: "Sports", url: "https://www.crazygames.com/game/penalty-shooters-2", icon: "🥅", color: "#0EA5E9", land: true },
+      { id: "tabletennis", name: "Table Tennis", cat: "Sports", url: "https://poki.com/en/g/table-tennis-world-tour", icon: "🏓", color: "#EF4444" },
+      { id: "archery", name: "Archery World", cat: "Sports", url: "https://www.crazygames.com/game/archery-world-tour", icon: "🏹", color: "#D97706", land: true },
+      { id: "boxing", name: "Boxing Physics", cat: "Sports", url: "https://poki.com/en/g/boxing-physics-2", icon: "🥊", color: "#DC2626", land: true },
+      { id: "bowling", name: "Classic Bowling", cat: "Sports", url: "https://www.crazygames.com/game/classic-bowling", icon: "🎳", color: "#3B82F6" },
+      { id: "golf", name: "Mini Golf Club", cat: "Sports", url: "https://www.crazygames.com/game/mini-golf-club", icon: "⛳", color: "#10B981", land: true },
+      { id: "badminton", name: "Power Badminton", cat: "Sports", url: "https://poki.com/en/g/power-badminton", icon: "🏸", color: "#8B5CF6", land: true },
 
-      // AI & Tech (12)
-      { id: "gemini", name: "Gemini AI", cat: "AI & Tech", url: "https://gemini.google.com", badge: "GM", color: "#4285F4", tags: "google ai assistant" },
-      { id: "chatgpt", name: "ChatGPT", cat: "AI & Tech", url: "https://chatgpt.com", badge: "GPT", color: "#10A37F", tags: "openai ai chat coding" },
-      { id: "claude", name: "Claude AI", cat: "AI & Tech", url: "https://claude.ai", badge: "CL", color: "#D97757", tags: "anthropic ai writing" },
-      { id: "perplexity", name: "Perplexity", cat: "AI & Tech", url: "https://www.perplexity.ai", badge: "PX", color: "#1FB8CD", tags: "ai search research" },
-      { id: "deepseek", name: "DeepSeek", cat: "AI & Tech", url: "https://chat.deepseek.com", badge: "DS", color: "#4D6BFE", tags: "reasoning ai coding" },
-      { id: "github", name: "GitHub", cat: "AI & Tech", url: "https://github.com", badge: "GH", color: "#24292F", tags: "code git repos developer" },
-      { id: "vercel", name: "Vercel", cat: "AI & Tech", url: "https://vercel.com", badge: "▲", color: "#111827", tags: "hosting deploy frontend" },
-      { id: "supabase", name: "Supabase", cat: "AI & Tech", url: "https://supabase.com", badge: "SB", color: "#3ECF8E", tags: "postgres database auth" },
-      { id: "replit", name: "Replit", cat: "AI & Tech", url: "https://replit.com", badge: "RP", color: "#F26207", tags: "online ide mobile coding" },
-      { id: "codepen", name: "CodePen", cat: "AI & Tech", url: "https://codepen.io", badge: "CP", color: "#1E1F26", tags: "html css js playground" },
-      { id: "stackoverflow", name: "StackOverflow", cat: "AI & Tech", url: "https://stackoverflow.com", badge: "SO", color: "#F48024", tags: "programming errors qa" },
-      { id: "huggingface", name: "HuggingFace", cat: "AI & Tech", url: "https://huggingface.co", badge: "HF", color: "#FFD21E", tags: "ai models datasets" },
+      // Arcade & Runner (13)
+      { id: "geodash", name: "Geometry Dash", cat: "Arcade & Runner", url: "https://www.crazygames.com/game/geometry-dash-online", icon: "🟨", color: "#EAB308", land: true },
+      { id: "fruitninja", name: "Fruit Ninja", cat: "Arcade & Runner", url: "https://poki.com/en/g/fruit-ninja", icon: "🍉", color: "#16A34A", land: true },
+      { id: "crossyroad", name: "Crossy Road", cat: "Arcade & Runner", url: "https://poki.com/en/g/crossy-road", icon: "🐔", color: "#06B6D4" },
+      { id: "jetpack", name: "Jetpack Joyride", cat: "Arcade & Runner", url: "https://poki.com/en/g/jetpack-joyride", icon: "🔥", color: "#F97316", land: true },
+      { id: "doodlejump", name: "Doodle Jump", cat: "Arcade & Runner", url: "https://poki.com/en/g/doodle-jump", icon: "🐸", color: "#84CC16" },
+      { id: "pacman", name: "Pac-Man Classic", cat: "Arcade & Runner", url: "https://www.google.com/logos/2010/pacman10-i.html", icon: "🟡", color: "#FACC15" },
+      { id: "dino", name: "Chrome Dino", cat: "Arcade & Runner", url: "https://chromedino.com", icon: "🦖", color: "#4B5563", land: true },
+      { id: "stack", name: "Stack Tower", cat: "Arcade & Runner", url: "https://poki.com/en/g/stack", icon: "📚", color: "#EC4899" },
+      { id: "helixjump", name: "Helix Jump", cat: "Arcade & Runner", url: "https://www.crazygames.com/game/helix-jump", icon: "🌀", color: "#EF4444" },
+      { id: "slope", name: "Slope 3D Ball", cat: "Arcade & Runner", url: "https://www.crazygames.com/game/slope", icon: "🟢", color: "#10B981", land: true },
+      { id: "tunnelrush", name: "Tunnel Rush", cat: "Arcade & Runner", url: "https://poki.com/en/g/tunnel-rush", icon: "🌈", color: "#8B5CF6", land: true },
+      { id: "run3", name: "Run 3 Space", cat: "Arcade & Runner", url: "https://www.crazygames.com/game/run-3", icon: "👽", color: "#3B82F6", land: true },
+      { id: "cookie", name: "Cookie Clicker", cat: "Arcade & Runner", url: "https://orteil.dashnet.org/cookieclicker/", icon: "🍪", color: "#B45309" },
 
-      // Finance (10)
-      { id: "paytm", name: "Paytm", cat: "Finance", url: "https://paytm.com", badge: "PTM", color: "#00BAF2", tags: "upi recharge bills" },
-      { id: "phonepe", name: "PhonePe", cat: "Finance", url: "https://www.phonepe.com", badge: "PP", color: "#5F259F", tags: "upi payments india" },
-      { id: "gpay", name: "Google Pay", cat: "Finance", url: "https://pay.google.com", badge: "GP", color: "#1A73E8", tags: "upi transfer bills" },
-      { id: "groww", name: "Groww", cat: "Finance", url: "https://groww.in", badge: "GW", color: "#00D09C", tags: "stocks mutual funds sip" },
-      { id: "zerodha", name: "Zerodha Kite", cat: "Finance", url: "https://kite.zerodha.com", badge: "ZK", color: "#387ED1", tags: "trading demat nifty" },
-      { id: "upstox", name: "Upstox", cat: "Finance", url: "https://upstox.com", badge: "UP", color: "#6A3AB2", tags: "stocks fno trading" },
-      { id: "tradingview", name: "TradingView", cat: "Finance", url: "https://www.tradingview.com", badge: "TV", color: "#131722", tags: "charts xauusd forex stocks" },
-      { id: "moneycontrol", name: "Moneycontrol", cat: "Finance", url: "https://www.moneycontrol.com", badge: "MC", color: "#0B5394", tags: "market news sensex" },
-      { id: "cred", name: "CRED", cat: "Finance", url: "https://cred.club", badge: "CR", color: "#1F2937", tags: "credit card bills rewards" },
-      { id: "policybazaar", name: "Policybazaar", cat: "Finance", url: "https://www.policybazaar.com", badge: "PB", color: "#0065FF", tags: "insurance health bike" },
+      // Puzzle & Board (14)
+      { id: "lichess", name: "Lichess Pro", cat: "Puzzle & Board", url: "https://lichess.org", icon: "♟️", color: "#334155" },
+      { id: "chesscom", name: "Chess.com", cat: "Puzzle & Board", url: "https://www.chess.com/play/online", icon: "♞", color: "#65A30D" },
+      { id: "carrom", name: "Carrom Clash", cat: "Puzzle & Board", url: "https://www.crazygames.com/game/carrom-clash", icon: "🎯", color: "#D97706" },
+      { id: "uno", name: "Uno Online", cat: "Puzzle & Board", url: "https://www.crazygames.com/game/uno-online", icon: "🃏", color: "#DC2626" },
+      { id: "wordle", name: "Wordle Daily", cat: "Puzzle & Board", url: "https://www.nytimes.com/games/wordle/index.html", icon: "🔤", color: "#16A34A" },
+      { id: "sudoku", name: "Sudoku.com", cat: "Puzzle & Board", url: "https://sudoku.com", icon: "🔢", color: "#2563EB" },
+      { id: "tetris", name: "Tetris Official", cat: "Puzzle & Board", url: "https://tetris.com/play-tetris", icon: "🟦", color: "#7C3AED" },
+      { id: "cutrope", name: "Cut The Rope", cat: "Puzzle & Board", url: "https://poki.com/en/g/cut-the-rope", icon: "🍬", color: "#22C55E" },
+      { id: "water", name: "Water Sort", cat: "Puzzle & Board", url: "https://poki.com/en/g/water-color-sort", icon: "🧪", color: "#06B6D4" },
+      { id: "solitaire", name: "Solitaire", cat: "Puzzle & Board", url: "https://www.solitr.com", icon: "♠️", color: "#0F766E" },
+      { id: "minesweeper", name: "Minesweeper", cat: "Puzzle & Board", url: "https://minesweeper.online", icon: "💣", color: "#475569" },
+      { id: "checkers", name: "Checkers Pro", cat: "Puzzle & Board", url: "https://www.crazygames.com/game/checkers-free", icon: "🔴", color: "#B91C1C" },
+      { id: "mahjong", name: "Mahjong Classic", cat: "Puzzle & Board", url: "https://www.crazygames.com/game/mahjongg-solitaire", icon: "🀄", color: "#059669" },
+      { id: "geoguessr", name: "GeoGuessr", cat: "Puzzle & Board", url: "https://www.geoguessr.com", icon: "🌍", color: "#E11D48" },
 
-      // Study & Tools (11)
-      { id: "gdrive", name: "Google Drive", cat: "Study & Tools", url: "https://drive.google.com", badge: "GD", color: "#0F9D58", tags: "cloud storage files" },
-      { id: "gmail", name: "Gmail", cat: "Study & Tools", url: "https://mail.google.com", badge: "M", color: "#EA4335", tags: "email inbox" },
-      { id: "gdocs", name: "Google Docs", cat: "Study & Tools", url: "https://docs.google.com", badge: "DOC", color: "#4285F4", tags: "documents resume notes" },
-      { id: "translate", name: "Translate", cat: "Study & Tools", url: "https://translate.google.com", badge: "TR", color: "#1A73E8", tags: "marathi english hindi" },
-      { id: "notion", name: "Notion", cat: "Study & Tools", url: "https://www.notion.so", badge: "NT", color: "#27272A", tags: "notes workspace study" },
-      { id: "canva", name: "Canva", cat: "Study & Tools", url: "https://www.canva.com", badge: "CV", color: "#00C4CC", tags: "design poster thumbnail" },
-      { id: "figma", name: "Figma", cat: "Study & Tools", url: "https://www.figma.com", badge: "FG", color: "#A259FF", tags: "ui ux wireframe design" },
-      { id: "removebg", name: "Remove.bg", cat: "Study & Tools", url: "https://www.remove.bg", badge: "BG", color: "#0EA5E9", tags: "background eraser photo" },
-      { id: "ilovepdf", name: "iLovePDF", cat: "Study & Tools", url: "https://www.ilovepdf.com", badge: "PDF", color: "#E5322D", tags: "merge compress pdf" },
-      { id: "coursera", name: "Coursera", cat: "Study & Tools", url: "https://www.coursera.org", badge: "CS", color: "#0056D2", tags: "courses certificate" },
-      { id: "khan", name: "Khan Academy", cat: "Study & Tools", url: "https://www.khanacademy.org", badge: "KA", color: "#14BF96", tags: "free math physics science" },
-
-      // India Govt (10)
-      { id: "digilocker", name: "DigiLocker", cat: "India Govt", url: "https://www.digilocker.gov.in", badge: "DL", color: "#4F46E5", tags: "documents marksheet aadhaar" },
-      { id: "uidai", name: "UIDAI Aadhaar", cat: "India Govt", url: "https://myaadhaar.uidai.gov.in", badge: "AD", color: "#D97706", tags: "aadhaar download update" },
-      { id: "umang", name: "UMANG", cat: "India Govt", url: "https://web.umang.gov.in", badge: "UM", color: "#EA580C", tags: "all govt services india" },
-      { id: "parivahan", name: "Parivahan", cat: "India Govt", url: "https://parivahan.gov.in", badge: "PV", color: "#0369A1", tags: "driving license rc challan" },
-      { id: "mahadbt", name: "MahaDBT", cat: "India Govt", url: "https://mahadbt.maharashtra.gov.in", badge: "MH", color: "#C2410C", tags: "maharashtra scholarship farmer" },
-      { id: "mygov", name: "MyGov India", cat: "India Govt", url: "https://www.mygov.in", badge: "MG", color: "#15803D", tags: "quiz schemes government" },
-      { id: "incometax", name: "Income Tax", cat: "India Govt", url: "https://www.incometax.gov.in", badge: "IT", color: "#1D4ED8", tags: "pan card itr efiling" },
-      { id: "epfo", name: "EPFO", cat: "India Govt", url: "https://www.epfindia.gov.in", badge: "PF", color: "#0F766E", tags: "pf passbook uan" },
-      { id: "indiapost", name: "India Post", cat: "India Govt", url: "https://www.indiapost.gov.in", badge: "IP", color: "#B91C1C", tags: "speed post tracking parcel" },
-      { id: "sarkari", name: "Sarkari Result", cat: "India Govt", url: "https://www.sarkariresult.com", badge: "SR", color: "#991B1B", tags: "govt jobs exam admit card" },
-
-      // News & Sports (10)
-      { id: "cricbuzz", name: "Cricbuzz", cat: "News & Sports", url: "https://www.cricbuzz.com", badge: "CB", color: "#009270", tags: "live cricket score ipl" },
-      { id: "espncricinfo", name: "Cricinfo", cat: "News & Sports", url: "https://www.espncricinfo.com", badge: "CI", color: "#03A9F4", tags: "cricket stats match" },
-      { id: "lokmat", name: "Lokmat", cat: "News & Sports", url: "https://www.lokmat.com", badge: "LM", color: "#DC2626", tags: "marathi news maharashtra" },
-      { id: "abpmajha", name: "ABP Majha", cat: "News & Sports", url: "https://marathi.abplive.com", badge: "ABP", color: "#B91C1C", tags: "marathi live news" },
-      { id: "toi", name: "Times of India", cat: "News & Sports", url: "https://timesofindia.indiatimes.com", badge: "TOI", color: "#374151", tags: "english news india" },
-      { id: "ndtv", name: "NDTV", cat: "News & Sports", url: "https://www.ndtv.com", badge: "ND", color: "#1E293B", tags: "breaking news india" },
-      { id: "bbc", name: "BBC News", cat: "News & Sports", url: "https://www.bbc.com/news", badge: "BBC", color: "#BB1919", tags: "world news international" },
-      { id: "ht", name: "Hindustan Times", cat: "News & Sports", url: "https://www.hindustantimes.com", badge: "HT", color: "#0284C7", tags: "news india" },
-      { id: "inshorts", name: "Inshorts", cat: "News & Sports", url: "https://inshorts.com/en/read", badge: "IN", color: "#EF4444", tags: "60 words short news" },
-      { id: "weather", name: "Weather.com", cat: "News & Sports", url: "https://weather.com/en-IN", badge: "WX", color: "#2563EB", tags: "rain forecast temperature" },
-
-      // Games Portals (9)
-      { id: "poki", name: "Poki Games", cat: "Games", url: "https://poki.com", badge: "PK", color: "#06B6D4", tags: "free online browser games no download" },
-      { id: "crazygames", name: "CrazyGames", cat: "Games", url: "https://www.crazygames.com", badge: "CG", color: "#7C3AED", tags: "3d web games action no download" },
-      { id: "chess", name: "Chess.com", cat: "Games", url: "https://www.chess.com", badge: "CH", color: "#65A30D", tags: "chess online puzzles" },
-      { id: "lichess", name: "Lichess", cat: "Games", url: "https://lichess.org", badge: "LI", color: "#334155", tags: "free open source chess" },
-      { id: "itch", name: "Itch.io", cat: "Games", url: "https://itch.io", badge: "IT", color: "#FA5C5C", tags: "indie games game jams" },
-      { id: "wordle", name: "Wordle", cat: "Games", url: "https://www.nytimes.com/games/wordle/index.html", badge: "W", color: "#16A34A", tags: "daily word puzzle" },
-      { id: "skribbl", name: "Skribbl.io", cat: "Games", url: "https://skribbl.io", badge: "SK", color: "#2563EB", tags: "drawing multiplayer friends" },
-      { id: "geoguessr", name: "GeoGuessr", cat: "Games", url: "https://www.geoguessr.com", badge: "GG", color: "#E11D48", tags: "geography map game" },
-      { id: "krunker", name: "Krunker FPS", cat: "Games", url: "https://krunker.io", badge: "KR", color: "#F59E0B", tags: "3d fps shooter browser game" }
+      // Giant Game Portals (1000s more games inside!) (6)
+      { id: "poki", name: "Poki (1000+ Games)", cat: "Game Portals", url: "https://poki.com", icon: "🎮", color: "#06B6D4" },
+      { id: "crazygames", name: "CrazyGames 3D", cat: "Game Portals", url: "https://www.crazygames.com", icon: "🕹️", color: "#7C3AED" },
+      { id: "yandex", name: "Yandex Games", cat: "Game Portals", url: "https://yandex.com/games/", icon: "⚡", color: "#EF4444" },
+      { id: "lagged", name: "Lagged Games", cat: "Game Portals", url: "https://lagged.com", icon: "🏆", color: "#F59E0B" },
+      { id: "itchio", name: "Itch.io Web", cat: "Game Portals", url: "https://itch.io/games/platform-web", icon: "👾", color: "#FA5C5C" },
+      { id: "msn", name: "MSN Play", cat: "Game Portals", url: "https://www.msn.com/en-in/play", icon: "🎲", color: "#2563EB" }
     ];
 
-    const CATEGORIES = [
-      "All",
-      "In-App Live",
-      "Favorites",
-      "Social",
-      "Video & Music",
-      "Shopping",
-      "Food & Travel",
-      "AI & Tech",
-      "Finance",
-      "Study & Tools",
-      "India Govt",
-      "News & Sports",
-      "Games"
-    ];
+    const CATS = ["All", "Favorites", "Trending", "Racing", "Action & FPS", "Multiplayer .io", "Sports", "Arcade & Runner", "Puzzle & Board", "Game Portals"];
+    const STORE = "omniverse_gamecenter_v1";
 
-    const PRESET_COLORS = [
-      "#ff5a1f", "#00d4ff", "#25D366", "#E1306C", "#2563EB", "#7C3AED", "#EAB308", "#DC2626", "#10B981", "#334155"
-    ];
+    let state = { cat: "All", q: "", favs: ["subwaysurfers", "motox3m", "krunker", "cricketwc", "ludohero"], custom: [], best: {} };
 
-    const STORAGE_KEY = "omniverse_ultra_state_v2";
-
-    let state = {
-      activeCategory: "All",
-      search: "",
-      instantLaunch: true,
-      compact: false,
-      favorites: ["whatsapp", "youtube", "instagram", "amazon", "gemini", "photopea"],
-      recent: [],
-      customApps: [],
-      highScores: {},
-      muted: false
-    };
-
-    let selectedModalApp = null;
-    let selectedCustomColor = PRESET_COLORS[0];
-    let toastTimer = null;
-
-    function getLogoUrl(url) {
+    function load() {
       try {
-        const host = new URL(url).hostname;
-        return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
-      } catch (e) {
-        return "";
-      }
-    }
-
-    function createLogoElement(app, sizeClass) {
-      const wrap = document.createElement("div");
-      wrap.className = `${sizeClass} logo-shell relative flex items-center justify-center shrink-0`;
-      wrap.style.border = `1px solid ${app.color}44`;
-
-      const fallback = document.createElement("span");
-      fallback.className = "hidden w-full h-full flex items-center justify-center font-extrabold text-white tracking-tight";
-      fallback.style.background = `linear-gradient(145deg, ${app.color}, ${app.color}bb)`;
-      fallback.textContent = app.badge;
-
-      const img = document.createElement("img");
-      img.src = getLogoUrl(app.url);
-      img.alt = app.name;
-      img.loading = "lazy";
-      img.className = "w-[74%] h-[74%] object-contain";
-      img.addEventListener("error", () => {
-        img.classList.add("hidden");
-        fallback.classList.remove("hidden");
-        wrap.style.background = "transparent";
-      });
-
-      wrap.appendChild(img);
-      wrap.appendChild(fallback);
-      return wrap;
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
-        if (Array.isArray(parsed.recent)) state.recent = parsed.recent;
-        if (Array.isArray(parsed.customApps)) state.customApps = parsed.customApps;
-        if (typeof parsed.instantLaunch === "boolean") state.instantLaunch = parsed.instantLaunch;
-        if (typeof parsed.compact === "boolean") state.compact = parsed.compact;
-        if (parsed.highScores && typeof parsed.highScores === "object") state.highScores = parsed.highScores;
-        if (typeof parsed.muted === "boolean") state.muted = parsed.muted;
+        const d = JSON.parse(localStorage.getItem(STORE) || "{}");
+        if (Array.isArray(d.favs)) state.favs = d.favs;
+        if (Array.isArray(d.custom)) state.custom = d.custom;
+        if (d.best) state.best = d.best;
       } catch (e) {}
     }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          favorites: state.favorites,
-          recent: state.recent,
-          customApps: state.customApps,
-          instantLaunch: state.instantLaunch,
-          compact: state.compact,
-          highScores: state.highScores,
-          muted: state.muted
-        }));
-      } catch (e) {}
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify({ favs: state.favs, custom: state.custom, best: state.best })); } catch (e) {}
     }
+    function allGames() { return [...state.custom, ...CLOUD_GAMES]; }
 
-    function getAllApps() {
-      return [...state.customApps, ...BUILTIN_APPS];
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      el.classList.remove("toast-enter");
-      void el.offsetWidth;
-      el.classList.add("toast-enter");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2300);
-    }
-
-    function copyText(text, successMsg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    function playCloudGame(g) {
+      if (window.OmniverseGames && window.OmniverseGames.openGame) {
+        window.OmniverseGames.openGame(g.name, g.url, !!g.land);
       } else {
-        fallbackCopy(text, successMsg);
+        window.location.href = g.url;
       }
     }
 
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(successMsg);
-      } catch (e) {
-        showToast("Copy blocked in this browser");
-      }
-      document.body.removeChild(ta);
+    function toggleFav(id) {
+      const i = state.favs.indexOf(id);
+      if (i >= 0) state.favs.splice(i, 1); else state.favs.unshift(id);
+      save(); render();
     }
 
-    function recordRecent(appId) {
-      state.recent = [appId, ...state.recent.filter(id => id !== appId)].slice(0, 10);
-      saveState();
-      renderRecent();
-    }
+    function render() {
+      const list = allGames();
+      document.getElementById("totalBadge").textContent = (list.length + OFFLINE_GAMES.length) + " GAMES";
 
-    function toggleFavorite(appId) {
-      const idx = state.favorites.indexOf(appId);
-      if (idx >= 0) {
-        state.favorites.splice(idx, 1);
-        showToast("Removed from Favorites");
-      } else {
-        state.favorites.unshift(appId);
-        showToast("Pinned to Favorites");
-      }
-      saveState();
-      renderAll();
-    }
-
-    function openInAppViewer(app) {
-      recordRecent(app.id);
-      document.getElementById("viewerTitle").textContent = app.name;
-      document.getElementById("viewerUrl").textContent = app.url;
-      document.getElementById("viewerExternalBtn").href = app.url;
-      document.getElementById("viewerFrame").src = app.url;
-      document.getElementById("inAppViewerModal").classList.remove("hidden");
-    }
-
-    function launchApp(app) {
-      recordRecent(app.id);
-      if (state.instantLaunch) {
-        if (window.OmniverseAndroid && window.OmniverseAndroid.openApp) {
-          window.OmniverseAndroid.openApp(app.name, app.url, app.id === "whatsapp");
-          return;
-        }
-        if (app.embeddable) {
-          openInAppViewer(app);
-          showToast("Loaded " + app.name + " inside Omniverse!");
-        } else {
-          window.location.href = app.url;
-        }
-      } else {
-        openLaunchModal(app);
-      }
-    }
-
-    function openLaunchModal(app) {
-      selectedModalApp = app;
-      const iconBox = document.getElementById("modalAppIcon");
-      iconBox.innerHTML = "";
-      iconBox.appendChild(createLogoElement(app, "w-14 h-14 text-lg"));
-
-      document.getElementById("modalAppName").textContent = app.name;
-      document.getElementById("modalAppCat").textContent = app.cat + (app.embeddable ? " • In-App Live" : "") + (app.custom ? " • Custom" : "");
-      document.getElementById("modalAppUrl").textContent = app.url;
-      document.getElementById("modalAppDesc").textContent = app.embeddable
-        ? `${app.name} supports direct live loading inside Omniverse without leaving the app!`
-        : `Official web app for ${app.name}. Opens in a new tab on web (and directly inside your app when packaged as an Android WebView APK).`;
-
-      document.getElementById("modalOpenDirectBtn").href = app.url;
-
-      const inAppBtn = document.getElementById("modalOpenInAppBtn");
-      if (app.embeddable) inAppBtn.classList.remove("hidden");
-      else inAppBtn.classList.add("hidden");
-
-      const isFav = state.favorites.includes(app.id);
-      document.getElementById("modalFavText").textContent = isFav ? "Unpin Favorite" : "Pin Favorite";
-
-      const delBtn = document.getElementById("modalDeleteCustomBtn");
-      if (app.custom) delBtn.classList.remove("hidden");
-      else delBtn.classList.add("hidden");
-
-      document.getElementById("launchModal").classList.remove("hidden");
-    }
-
-    function renderArcadeSection() {
-      const grid = document.getElementById("arcadeGrid");
-      grid.innerHTML = "";
-      INSTANT_GAMES.forEach(g => {
-        const best = state.highScores[g.id] || 0;
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "game-card rounded-2xl p-3 text-left flex flex-col justify-between gap-2 cursor-pointer group";
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${g.grad} flex items-center justify-center text-xl shadow-lg">${g.icon}</div>
-            <span class="text-[9px] font-extrabold tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-gray-300">${g.tag}</span>
-          </div>
-          <div>
-            <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-[#00d4ff] transition truncate">${g.name}</div>
-            <div class="flex items-center justify-between text-[10px] text-gray-400 mt-0.5">
-              <span>${g.sub}</span>
-              <span class="text-amber-400 font-bold">${best > 0 ? "★ " + best : "PLAY ▶"}</span>
-            </div>
-          </div>
-        `;
-        card.addEventListener("click", () => startInstantGame(g.id));
-        grid.appendChild(card);
+      // Offline Arcade
+      const offG = document.getElementById("offlineGrid");
+      offG.innerHTML = "";
+      OFFLINE_GAMES.forEach(g => {
+        const b = document.createElement("button");
+        b.className = "tile rounded-2xl p-2.5 flex flex-col items-center text-center";
+        b.innerHTML = `
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${g.grad} flex items-center justify-center text-xl shadow mb-1.5">${g.icon}</div>
+          <div class="text-[11px] font-bold text-white line-clamp-1">${g.name}</div>
+          <div class="text-[9px] text-emerald-400 font-bold">OFFLINE</div>`;
+        b.onclick = () => startOfflineGame(g.id);
+        offG.appendChild(b);
       });
-    }
 
-    function renderCategoryBar() {
-      const all = getAllApps();
-      const bar = document.getElementById("categoryBar");
+      // Categories
+      const bar = document.getElementById("catBar");
       bar.innerHTML = "";
-
-      CATEGORIES.forEach(cat => {
-        let count = 0;
-        if (cat === "All") count = all.length;
-        else if (cat === "In-App Live") count = all.filter(a => a.embeddable).length;
-        else if (cat === "Favorites") count = all.filter(a => state.favorites.includes(a.id)).length;
-        else count = all.filter(a => a.cat === cat).length;
-
+      CATS.forEach(c => {
+        const cnt = c === "All" ? list.length : (c === "Favorites" ? list.filter(x => state.favs.includes(x.id)).length : list.filter(x => x.cat === c).length);
         const btn = document.createElement("button");
-        btn.type = "button";
-        const isActive = state.activeCategory === cat;
-        btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${isActive ? "pill-active" : "pill-idle"}`;
-        btn.innerHTML = `<span>${cat}</span><span class="text-[10px] opacity-80">${count}</span>`;
-        btn.addEventListener("click", () => {
-          state.activeCategory = cat;
-          renderAll();
-        });
+        btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${state.cat === c ? "pill-on" : "pill-off"}`;
+        btn.textContent = `${c} (${cnt})`;
+        btn.onclick = () => { state.cat = c; render(); };
         bar.appendChild(btn);
       });
-    }
 
-    function renderPinned() {
-      const all = getAllApps();
-      const pinnedApps = state.favorites.map(id => all.find(a => a.id === id)).filter(Boolean);
-      const section = document.getElementById("pinnedSection");
-      const grid = document.getElementById("pinnedGrid");
-
-      if (pinnedApps.length === 0 || state.search.trim() !== "") {
-        section.classList.add("hidden");
-        return;
+      // Fav Strip
+      const favApps = state.favs.map(id => list.find(x => x.id === id)).filter(Boolean);
+      const favSec = document.getElementById("favSection");
+      const favStrip = document.getElementById("favStrip");
+      if (favApps.length && !state.q) {
+        favSec.classList.remove("hidden");
+        favStrip.innerHTML = "";
+        favApps.forEach(g => {
+          const c = document.createElement("button");
+          c.className = "shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#121623] border border-white/10 text-xs font-bold text-white";
+          c.innerHTML = `<span>${g.icon}</span><span>${g.name}</span>`;
+          c.onclick = () => playCloudGame(g);
+          favStrip.appendChild(c);
+        });
+      } else {
+        favSec.classList.add("hidden");
       }
 
-      section.classList.remove("hidden");
-      document.getElementById("pinnedCount").textContent = `(${pinnedApps.length})`;
-      grid.innerHTML = "";
-
-      pinnedApps.forEach(app => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#111520] hover:bg-[#1a2030] border border-white/10 hover:border-[#ff5a1f]/40 transition";
-        chip.appendChild(createLogoElement(app, "w-6 h-6 rounded-lg text-[9px]"));
-        const txt = document.createElement("span");
-        txt.className = "text-xs font-semibold text-gray-200 whitespace-nowrap";
-        txt.textContent = app.name;
-        chip.appendChild(txt);
-        chip.addEventListener("click", () => launchApp(app));
-        grid.appendChild(chip);
-      });
-    }
-
-    function renderRecent() {
-      const all = getAllApps();
-      const recentApps = state.recent.map(id => all.find(a => a.id === id)).filter(Boolean);
-      const section = document.getElementById("recentSection");
-      const grid = document.getElementById("recentGrid");
-
-      if (recentApps.length === 0 || state.search.trim() !== "") {
-        section.classList.add("hidden");
-        return;
-      }
-
-      section.classList.remove("hidden");
-      grid.innerHTML = "";
-
-      recentApps.forEach(app => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#0d111a] hover:bg-[#161c2b] border border-white/5 hover:border-[#00d4ff]/40 transition";
-        chip.appendChild(createLogoElement(app, "w-5 h-5 rounded-md text-[8px]"));
-        const txt = document.createElement("span");
-        txt.className = "text-xs font-medium text-gray-300 whitespace-nowrap";
-        txt.textContent = app.name;
-        chip.appendChild(txt);
-        chip.addEventListener("click", () => launchApp(app));
-        grid.appendChild(chip);
-      });
-    }
-
-    function renderAppsGrid() {
-      const all = getAllApps();
-      const q = state.search.trim().toLowerCase();
-
-      const filtered = all.filter(app => {
-        const catMatch =
-          state.activeCategory === "All" ||
-          (state.activeCategory === "In-App Live" && app.embeddable) ||
-          (state.activeCategory === "Favorites" && state.favorites.includes(app.id)) ||
-          app.cat === state.activeCategory;
-        if (!catMatch) return false;
+      // Filtered Games
+      const q = state.q.trim().toLowerCase();
+      const filtered = list.filter(g => {
+        const cm = state.cat === "All" || (state.cat === "Favorites" && state.favs.includes(g.id)) || g.cat === state.cat;
+        if (!cm) return false;
         if (!q) return true;
-        return (
-          app.name.toLowerCase().includes(q) ||
-          app.cat.toLowerCase().includes(q) ||
-          (app.tags && app.tags.toLowerCase().includes(q)) ||
-          app.url.toLowerCase().includes(q)
-        );
+        return g.name.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q);
       });
 
-      document.getElementById("totalCountBadge").textContent = `${all.length} APPS`;
-      document.getElementById("activeCategoryTitle").textContent = q
-        ? `Search: "${state.search.trim()}"`
-        : (state.activeCategory === "All" ? "All Real Apps" : state.activeCategory);
-      document.getElementById("showingCount").textContent = String(filtered.length);
+      document.getElementById("catTitle").textContent = q ? `Search: "${state.q}"` : (state.cat === "All" ? "All Cloud Games" : state.cat);
+      document.getElementById("countBadge").textContent = String(filtered.length);
 
-      const grid = document.getElementById("appsGrid");
-      const empty = document.getElementById("emptyState");
-
-      grid.className = state.compact
-        ? "grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2"
-        : "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3";
-
-      if (filtered.length === 0) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
+      const grid = document.getElementById("gamesGrid");
       grid.innerHTML = "";
-
-      filtered.forEach(app => {
-        const isFav = state.favorites.includes(app.id);
+      filtered.forEach(g => {
+        const isFav = state.favs.includes(g.id);
         const card = document.createElement("div");
-        card.className = `app-tile relative rounded-2xl ${state.compact ? "p-2.5" : "p-3.5"} flex flex-col items-center text-center cursor-pointer select-none group`;
+        card.className = "tile relative rounded-2xl p-3 flex flex-col items-center text-center cursor-pointer";
 
-        const starBtn = document.createElement("button");
-        starBtn.type = "button";
-        starBtn.title = isFav ? "Unpin Favorite" : "Pin Favorite";
-        starBtn.className = `absolute top-1.5 right-1.5 p-1 rounded-lg transition ${isFav ? "text-amber-400" : "text-gray-600 hover:text-gray-300 opacity-75 group-hover:opacity-100"}`;
-        starBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
-        starBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          toggleFavorite(app.id);
-        });
+        const star = document.createElement("button");
+        star.className = `absolute top-1.5 right-1.5 text-xs ${isFav ? "text-amber-400" : "text-gray-600"}`;
+        star.textContent = isFav ? "★" : "☆";
+        star.onclick = (e) => { e.stopPropagation(); toggleFav(g.id); };
 
-        const infoBtn = document.createElement("button");
-        infoBtn.type = "button";
-        infoBtn.title = "App Options";
-        infoBtn.className = "absolute top-1.5 left-1.5 p-1 rounded-lg text-gray-600 hover:text-[#00d4ff] opacity-0 group-hover:opacity-100 transition";
-        infoBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
-        infoBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openLaunchModal(app);
-        });
+        const iconBox = document.createElement("div");
+        iconBox.className = "w-13 h-13 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-lg mb-2";
+        iconBox.style.background = `linear-gradient(145deg, ${g.color}, ${g.color}99)`;
+        iconBox.textContent = g.icon;
 
-        const iconSize = state.compact ? "w-11 h-11 text-sm mb-1.5" : "w-12 h-12 sm:w-14 sm:h-14 text-base sm:text-lg mb-2";
-        const logoEl = createLogoElement(app, iconSize);
+        const title = document.createElement("div");
+        title.className = "text-xs font-bold text-white leading-tight line-clamp-1 w-full";
+        title.textContent = g.name;
 
-        const nameEl = document.createElement("div");
-        nameEl.className = `${state.compact ? "text-[11px]" : "text-xs sm:text-[13px]"} font-bold text-gray-100 leading-tight line-clamp-1 w-full`;
-        nameEl.textContent = app.name;
+        const sub = document.createElement("div");
+        sub.className = "text-[10px] text-[#00d4ff] font-semibold mt-0.5";
+        sub.textContent = "PLAY ▶";
 
-        card.appendChild(infoBtn);
-        card.appendChild(starBtn);
-        card.appendChild(logoEl);
-        card.appendChild(nameEl);
-
-        if (!state.compact) {
-          if (app.embeddable) {
-            const liveBadge = document.createElement("span");
-            liveBadge.className = "mt-1 text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#00d4ff]/15 text-[#00d4ff] border border-[#00d4ff]/30";
-            liveBadge.textContent = "IN-APP";
-            card.appendChild(liveBadge);
-          } else {
-            const catEl = document.createElement("div");
-            catEl.className = "text-[10px] text-gray-500 mt-0.5 truncate w-full";
-            catEl.textContent = app.custom ? "Custom App" : app.cat;
-            card.appendChild(catEl);
-          }
-        }
-
-        card.addEventListener("click", () => launchApp(app));
+        card.append(star, iconBox, title, sub);
+        card.onclick = () => playCloudGame(g);
         grid.appendChild(card);
       });
     }
 
-    function updateHeaderToggles() {
-      const dot = document.getElementById("launchModeDot");
-      const label = document.getElementById("launchModeLabel");
-      if (state.instantLaunch) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        label.textContent = "1-Tap Open";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-[#00d4ff]";
-        label.textContent = "Details Sheet";
-      }
-
-      document.querySelectorAll(".dock-btn").forEach(btn => {
-        const nav = btn.getAttribute("data-nav");
-        if (nav === state.activeCategory) {
-          btn.classList.remove("text-gray-400");
-          btn.classList.add("text-[#ff5a1f]");
-        } else {
-          btn.classList.add("text-gray-400");
-          btn.classList.remove("text-[#ff5a1f]");
-        }
-      });
+    // ===== OFFLINE 6-GAME ENGINE =====
+    let activeId = null, raf = null, iv = null, score = 0, dirFn = null, keyFn = null;
+    function stopG() {
+      if (raf) cancelAnimationFrame(raf);
+      if (iv) clearInterval(iv);
+      if (keyFn) window.removeEventListener("keydown", keyFn);
+      raf = iv = keyFn = dirFn = null;
     }
-
-    function renderColorPicker() {
-      const row = document.getElementById("colorPickerRow");
-      row.innerHTML = "";
-      PRESET_COLORS.forEach(c => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `w-7 h-7 rounded-lg transition ${selectedCustomColor === c ? "ring-2 ring-white scale-110" : "opacity-80 hover:opacity-100"}`;
-        b.style.background = c;
-        b.addEventListener("click", () => {
-          selectedCustomColor = c;
-          renderColorPicker();
-        });
-        row.appendChild(b);
-      });
+    function setSc(v) {
+      score = v;
+      document.getElementById("gpScore").textContent = v;
+      if (v > (state.best[activeId] || 0)) { state.best[activeId] = v; save(); }
+      document.getElementById("gpBest").textContent = state.best[activeId] || 0;
     }
-
-    function renderAll() {
-      renderArcadeSection();
-      renderCategoryBar();
-      renderPinned();
-      renderRecent();
-      renderAppsGrid();
-      updateHeaderToggles();
+    function over(t, s) {
+      stopG();
+      document.getElementById("gpOverTitle").textContent = t;
+      document.getElementById("gpOverSub").textContent = s;
+      document.getElementById("gpOver").classList.remove("hidden");
     }
-
-    function exportAppsJson() {
-      const payload = getAllApps().map(({ id, name, cat, url, badge, color }) => ({ id, name, category: cat, url, logo: getLogoUrl(url), badge, color }));
-      copyText(JSON.stringify(payload, null, 2), `Copied ${payload.length} apps JSON with real logos!`);
-    }
-
-    // =========================================================================
-    // BUILT-IN 6-GAME CLOUD ARCADE ENGINE (WEB AUDIO SFX + CANVAS + TOUCH)
-    // =========================================================================
-    let audioCtx = null;
-    let activeGameId = null;
-    let gameRaf = null;
-    let gameInterval = null;
-    let gameKeyHandler = null;
-    let gameDirHandler = null;
-    let currentScore = 0;
-
-    function beep(freq = 440, dur = 0.08, type = "sine", vol = 0.08) {
-      if (state.muted) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
-      } catch (e) {}
-    }
-
-    function stopActiveGame() {
-      if (gameRaf) { cancelAnimationFrame(gameRaf); gameRaf = null; }
-      if (gameInterval) { clearInterval(gameInterval); gameInterval = null; }
-      if (gameKeyHandler) { window.removeEventListener("keydown", gameKeyHandler); gameKeyHandler = null; }
-      gameDirHandler = null;
-    }
-
-    function setGameScore(val) {
-      currentScore = val;
-      document.getElementById("gpScore").textContent = String(val);
-      const prevBest = state.highScores[activeGameId] || 0;
-      if (val > prevBest) {
-        state.highScores[activeGameId] = val;
-        document.getElementById("gpBest").textContent = String(val);
-        saveState();
-      }
-    }
-
-    function showGameOver(title, sub) {
-      stopActiveGame();
-      beep(180, 0.25, "sawtooth", 0.09);
-      document.getElementById("gpOverlayTitle").textContent = title;
-      document.getElementById("gpOverlaySub").textContent = sub;
-      document.getElementById("gpOverlay").classList.remove("hidden");
-      renderArcadeSection();
-    }
-
-    function startInstantGame(gameId) {
-      stopActiveGame();
-      activeGameId = gameId;
-      const meta = INSTANT_GAMES.find(g => g.id === gameId);
-      if (!meta) return;
-
+    function startOfflineGame(id) {
+      stopG(); activeId = id;
+      const meta = OFFLINE_GAMES.find(x => x.id === id);
       document.getElementById("gpTitle").textContent = meta.name;
-      const ic = document.getElementById("gpIcon");
-      ic.className = `w-8 h-8 rounded-lg bg-gradient-to-br ${meta.grad} flex items-center justify-center text-white text-base shrink-0`;
-      ic.textContent = meta.icon;
+      document.getElementById("gpOver").classList.add("hidden");
+      document.getElementById("gpModal").classList.remove("hidden");
+      const cv = document.getElementById("gpCanvas"), dm = document.getElementById("gpDom"), pd = document.getElementById("gpPad");
+      cv.classList.add("hidden"); dm.classList.add("hidden"); pd.classList.add("hidden");
+      setSc(0);
 
-      document.getElementById("gpScore").textContent = "0";
-      document.getElementById("gpBest").textContent = String(state.highScores[gameId] || 0);
-      document.getElementById("gpOverlay").classList.add("hidden");
-      document.getElementById("gamePlayerModal").classList.remove("hidden");
-
-      const canvas = document.getElementById("gpCanvas");
-      const domArea = document.getElementById("gpDomArea");
-      const controls = document.getElementById("gpControls");
-
-      canvas.classList.add("hidden");
-      domArea.classList.add("hidden");
-      controls.classList.add("hidden");
-
-      if (gameId === "snake") launchSnake(canvas, controls);
-      else if (gameId === "flappy") launchFlappy(canvas);
-      else if (gameId === "brick") launchBrick(canvas);
-      else if (gameId === "space") launchSpace(canvas, controls);
-      else if (gameId === "g2048") launch2048(domArea, controls);
-      else if (gameId === "memory") launchMemory(domArea);
-    }
-
-    // 1. CYBER SNAKE
-    function launchSnake(canvas, controls) {
-      canvas.classList.remove("hidden");
-      controls.classList.remove("hidden");
-      const size = Math.min(360, window.innerWidth - 32, window.innerHeight - 260);
-      const grid = 18;
-      const cell = Math.floor(size / grid);
-      canvas.width = cell * grid;
-      canvas.height = cell * grid;
-      const ctx = canvas.getContext("2d");
-
-      let snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
-      let dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
-      let food = { x: 14, y: 9 };
-      setGameScore(0);
-
-      function spawnFood() {
-        food = { x: Math.floor(Math.random() * grid), y: Math.floor(Math.random() * grid) };
-      }
-
-      function setDir(d) {
-        if (d === "up" && dir.y !== 1) nextDir = { x: 0, y: -1 };
-        if (d === "down" && dir.y !== -1) nextDir = { x: 0, y: 1 };
-        if (d === "left" && dir.x !== 1) nextDir = { x: -1, y: 0 };
-        if (d === "right" && dir.x !== -1) nextDir = { x: 1, y: 0 };
-      }
-
-      gameDirHandler = setDir;
-      gameKeyHandler = (e) => {
-        if (e.key === "ArrowUp" || e.key === "w") setDir("up");
-        if (e.key === "ArrowDown" || e.key === "s") setDir("down");
-        if (e.key === "ArrowLeft" || e.key === "a") setDir("left");
-        if (e.key === "ArrowRight" || e.key === "d") setDir("right");
-      };
-      window.addEventListener("keydown", gameKeyHandler);
-
-      gameInterval = setInterval(() => {
-        dir = nextDir;
-        const head = { x: (snake[0].x + dir.x + grid) % grid, y: (snake[0].y + dir.y + grid) % grid };
-        if (snake.some(s => s.x === head.x && s.y === head.y)) {
-          showGameOver("Snake Crashed!", `Final Score: ${currentScore}`);
-          return;
-        }
-        snake.unshift(head);
-        if (head.x === food.x && head.y === food.y) {
-          setGameScore(currentScore + 10);
-          beep(680, 0.07, "triangle");
-          spawnFood();
-        } else {
-          snake.pop();
-        }
-
-        ctx.fillStyle = "#080b12";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.strokeStyle = "rgba(255,255,255,0.03)";
-        for (let i = 0; i <= grid; i++) {
-          ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, canvas.height); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(canvas.width, i * cell); ctx.stroke();
-        }
-
-        ctx.fillStyle = "#ff5a1f";
-        ctx.beginPath();
-        ctx.arc(food.x * cell + cell / 2, food.y * cell + cell / 2, cell * 0.38, 0, Math.PI * 2);
-        ctx.fill();
-
-        snake.forEach((s, idx) => {
-          ctx.fillStyle = idx === 0 ? "#00d4ff" : "#10b981";
-          ctx.fillRect(s.x * cell + 2, s.y * cell + 2, cell - 4, cell - 4);
-        });
-      }, 110);
-    }
-
-    // 2. FLAPPY NEON
-    function launchFlappy(canvas) {
-      canvas.classList.remove("hidden");
-      const w = Math.min(360, window.innerWidth - 28);
-      const h = Math.min(480, window.innerHeight - 150);
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext("2d");
-
-      let birdY = h / 2, vel = 0;
-      const gravity = 0.36, jump = -6.8, pipeGap = 128;
-      let pipes = [{ x: w + 40, top: 80 + Math.random() * (h - pipeGap - 160), passed: false }];
-      let alive = true;
-      setGameScore(0);
-
-      function flap() {
-        if (!alive) return;
-        vel = jump;
-        beep(520, 0.05, "sine");
-      }
-
-      canvas.onpointerdown = flap;
-      gameKeyHandler = (e) => { if (e.code === "Space" || e.key === "ArrowUp") { e.preventDefault(); flap(); } };
-      window.addEventListener("keydown", gameKeyHandler);
-
-      function loop() {
-        vel += gravity;
-        birdY += vel;
-
-        if (birdY < 10 || birdY > h - 10) {
-          alive = false;
-          showGameOver("Crashed!", `Pipes Cleared: ${currentScore}`);
-          return;
-        }
-
-        ctx.fillStyle = "#070a12";
-        ctx.fillRect(0, 0, w, h);
-
-        pipes.forEach(p => {
-          p.x -= 2.4;
-          ctx.fillStyle = "#ff5a1f";
-          ctx.fillRect(p.x, 0, 48, p.top);
-          ctx.fillRect(p.x, p.top + pipeGap, 48, h - p.top - pipeGap);
-
-          if (p.x < 78 && p.x + 48 > 54) {
-            if (birdY - 11 < p.top || birdY + 11 > p.top + pipeGap) {
-              alive = false;
-            }
+      if (id === "snake") {
+        cv.classList.remove("hidden"); pd.classList.remove("hidden");
+        const sz = Math.min(340, innerWidth - 28), gr = 17, c = Math.floor(sz / gr);
+        cv.width = cv.height = gr * c; const ctx = cv.getContext("2d");
+        let sn = [{x:8,y:8},{x:7,y:8}], dr = {x:1,y:0}, nd = {x:1,y:0}, fd = {x:13,y:8};
+        dirFn = d => { if(d==="up"&&dr.y!==1)nd={x:0,y:-1}; if(d==="down"&&dr.y!==-1)nd={x:0,y:1}; if(d==="left"&&dr.x!==1)nd={x:-1,y:0}; if(d==="right"&&dr.x!==-1)nd={x:1,y:0}; };
+        iv = setInterval(() => {
+          dr = nd; const h = {x:(sn[0].x+dr.x+gr)%gr, y:(sn[0].y+dr.y+gr)%gr};
+          if (sn.some(s => s.x===h.x && s.y===h.y)) return over("Crashed!", "Score: " + score);
+          sn.unshift(h);
+          if (h.x===fd.x && h.y===fd.y) { setSc(score+10); fd={x:Math.floor(Math.random()*gr), y:Math.floor(Math.random()*gr)}; } else sn.pop();
+          ctx.fillStyle="#080b12"; ctx.fillRect(0,0,cv.width,cv.height);
+          ctx.fillStyle="#ff5a1f"; ctx.fillRect(fd.x*c+2, fd.y*c+2, c-4, c-4);
+          sn.forEach((s,i)=>{ ctx.fillStyle=i?"#10b981":"#00d4ff"; ctx.fillRect(s.x*c+2, s.y*c+2, c-4, c-4); });
+        }, 115);
+      } else if (id === "flappy") {
+        cv.classList.remove("hidden");
+        const w = Math.min(350, innerWidth - 24), h = Math.min(460, innerHeight - 140);
+        cv.width = w; cv.height = h; const ctx = cv.getContext("2d");
+        let y = h/2, vy = 0, ps = [{x:w+30, t:90, ok:false}];
+        cv.onpointerdown = () => { vy = -6.5; };
+        (function lp(){
+          vy += 0.35; y += vy;
+          if (y < 10 || y > h - 10) return over("Crashed!", "Score: " + score);
+          ctx.fillStyle="#070a12"; ctx.fillRect(0,0,w,h);
+          for (const p of ps) {
+            p.x -= 2.4; ctx.fillStyle="#ff5a1f"; ctx.fillRect(p.x,0,46,p.t); ctx.fillRect(p.x,p.t+130,46,h);
+            if (p.x < 76 && p.x + 46 > 54 && (y - 11 < p.t || y + 11 > p.t + 130)) return over("Pipe Hit!", "Score: " + score);
+            if (!p.ok && p.x + 46 < 54) { p.ok = true; setSc(score + 1); }
           }
-          if (!p.passed && p.x + 48 < 54) {
-            p.passed = true;
-            setGameScore(currentScore + 1);
-            beep(780, 0.06, "triangle");
-          }
-        });
-
-        if (pipes[pipes.length - 1].x < w - 185) {
-          pipes.push({ x: w + 20, top: 60 + Math.random() * (h - pipeGap - 120), passed: false });
-        }
-        if (pipes[0].x < -60) pipes.shift();
-
-        ctx.fillStyle = "#00d4ff";
-        ctx.beginPath();
-        ctx.arc(66, birdY, 12, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (!alive) {
-          showGameOver("Pipe Hit!", `Score: ${currentScore}`);
-          return;
-        }
-        gameRaf = requestAnimationFrame(loop);
-      }
-      gameRaf = requestAnimationFrame(loop);
-    }
-
-    // 3. BRICK SMASH
-    function launchBrick(canvas) {
-      canvas.classList.remove("hidden");
-      const w = Math.min(380, window.innerWidth - 28);
-      const h = Math.min(460, window.innerHeight - 150);
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext("2d");
-
-      let paddleX = w / 2 - 42;
-      const paddleW = 84;
-      let bx = w / 2, by = h - 60, vx = 3.2, vy = -3.6;
-      const cols = 6, rows = 5, bw = (w - 28) / cols, bh = 18;
-      const colors = ["#ff5a1f", "#f43f5e", "#a855f7", "#00d4ff", "#10b981"];
-      let bricks = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          bricks.push({ x: 14 + c * bw + 2, y: 42 + r * (bh + 6), alive: true, color: colors[r] });
-        }
-      }
-      setGameScore(0);
-
-      canvas.onpointermove = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        paddleX = Math.max(0, Math.min(w - paddleW, (e.clientX - rect.left) - paddleW / 2));
-      };
-      gameKeyHandler = (e) => {
-        if (e.key === "ArrowLeft") paddleX = Math.max(0, paddleX - 28);
-        if (e.key === "ArrowRight") paddleX = Math.min(w - paddleW, paddleX + 28);
-      };
-      window.addEventListener("keydown", gameKeyHandler);
-
-      function loop() {
-        bx += vx; by += vy;
-        if (bx < 8 || bx > w - 8) { vx *= -1; beep(360, 0.03); }
-        if (by < 8) { vy *= -1; beep(360, 0.03); }
-        if (by > h - 26 && by < h - 12 && bx > paddleX && bx < paddleX + paddleW) {
-          vy = -Math.abs(vy);
-          vx = ((bx - (paddleX + paddleW / 2)) / (paddleW / 2)) * 4.5;
-          beep(480, 0.04);
-        }
-        if (by > h + 10) {
-          showGameOver("Ball Dropped!", `Score: ${currentScore}`);
-          return;
-        }
-
-        let remaining = 0;
-        bricks.forEach(b => {
-          if (!b.alive) return;
-          remaining++;
-          if (bx > b.x && bx < b.x + bw - 4 && by > b.y && by < b.y + bh) {
-            b.alive = false;
-            vy *= -1;
-            setGameScore(currentScore + 15);
-            beep(720, 0.05, "triangle");
-          }
-        });
-
-        ctx.fillStyle = "#080b12";
-        ctx.fillRect(0, 0, w, h);
-
-        bricks.forEach(b => {
-          if (!b.alive) return;
-          ctx.fillStyle = b.color;
-          ctx.fillRect(b.x, b.y, bw - 4, bh);
-        });
-
-        ctx.fillStyle = "#00d4ff";
-        ctx.fillRect(paddleX, h - 22, paddleW, 10);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
-
-        if (remaining === 0) {
-          showGameOver("Stage Cleared! 🏆", `Score: ${currentScore}`);
-          return;
-        }
-        gameRaf = requestAnimationFrame(loop);
-      }
-      gameRaf = requestAnimationFrame(loop);
-    }
-
-    // 4. SPACE STRIKER
-    function launchSpace(canvas, controls) {
-      canvas.classList.remove("hidden");
-      controls.classList.remove("hidden");
-      const w = Math.min(360, window.innerWidth - 28);
-      const h = Math.min(420, window.innerHeight - 250);
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext("2d");
-
-      let px = w / 2, bullets = [], enemies = [], frame = 0;
-      setGameScore(0);
-
-      canvas.onpointermove = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        px = Math.max(18, Math.min(w - 18, e.clientX - rect.left));
-      };
-      gameDirHandler = (d) => {
-        if (d === "left") px = Math.max(18, px - 26);
-        if (d === "right") px = Math.min(w - 18, px + 26);
-      };
-      gameKeyHandler = (e) => {
-        if (e.key === "ArrowLeft" || e.key === "a") px = Math.max(18, px - 24);
-        if (e.key === "ArrowRight" || e.key === "d") px = Math.min(w - 18, px + 24);
-      };
-      window.addEventListener("keydown", gameKeyHandler);
-
-      function loop() {
-        frame++;
-        if (frame % 12 === 0) {
-          bullets.push({ x: px, y: h - 38 });
-        }
-        if (frame % 38 === 0) {
-          enemies.push({ x: 20 + Math.random() * (w - 40), y: -16, spd: 1.6 + Math.min(2.5, currentScore / 250) });
-        }
-
-        ctx.fillStyle = "#060810";
-        ctx.fillRect(0, 0, w, h);
-
-        bullets.forEach(b => b.y -= 7);
-        bullets = bullets.filter(b => b.y > -10);
-
-        let dead = false;
-        enemies.forEach(en => {
-          en.y += en.spd;
-          if (en.y > h - 22) dead = true;
-          bullets.forEach(b => {
-            if (!en.hit && Math.abs(b.x - en.x) < 16 && Math.abs(b.y - en.y) < 16) {
-              en.hit = true;
-              b.y = -100;
-              setGameScore(currentScore + 20);
-              beep(620, 0.05, "square", 0.05);
-            }
-          });
-        });
-        enemies = enemies.filter(en => !en.hit);
-
-        ctx.fillStyle = "#00d4ff";
-        bullets.forEach(b => ctx.fillRect(b.x - 2, b.y, 4, 10));
-
-        ctx.fillStyle = "#ff5a1f";
-        enemies.forEach(en => {
-          ctx.beginPath(); ctx.arc(en.x, en.y, 12, 0, Math.PI * 2); ctx.fill();
-        });
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(px, h - 36);
-        ctx.lineTo(px - 14, h - 14);
-        ctx.lineTo(px + 14, h - 14);
-        ctx.closePath();
-        ctx.fill();
-
-        if (dead) {
-          showGameOver("Ship Breached!", `Score: ${currentScore}`);
-          return;
-        }
-        gameRaf = requestAnimationFrame(loop);
-      }
-      gameRaf = requestAnimationFrame(loop);
-    }
-
-    // 5. 2048 NITRO
-    function launch2048(domArea, controls) {
-      domArea.classList.remove("hidden");
-      controls.classList.remove("hidden");
-      let board = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
-      setGameScore(0);
-
-      function addTile() {
-        const empty = [];
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (board[r][c] === 0) empty.push([r, c]);
-        if (!empty.length) return;
-        const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-        board[r][c] = Math.random() < 0.9 ? 2 : 4;
-      }
-
-      function slideRow(row) {
-        let arr = row.filter(v => v);
-        for (let i = 0; i < arr.length - 1; i++) {
-          if (arr[i] === arr[i + 1]) {
-            arr[i] *= 2;
-            setGameScore(currentScore + arr[i]);
-            arr[i + 1] = 0;
-            beep(560, 0.05, "triangle");
-          }
-        }
-        arr = arr.filter(v => v);
-        while (arr.length < 4) arr.push(0);
-        return arr;
-      }
-
-      function move(d) {
-        const prev = JSON.stringify(board);
-        if (d === "left") board = board.map(slideRow);
-        if (d === "right") board = board.map(r => slideRow([...r].reverse()).reverse());
-        if (d === "up") {
-          for (let c = 0; c < 4; c++) {
-            const col = slideRow([board[0][c], board[1][c], board[2][c], board[3][c]]);
-            for (let r = 0; r < 4; r++) board[r][c] = col[r];
-          }
-        }
-        if (d === "down") {
-          for (let c = 0; c < 4; c++) {
-            const col = slideRow([board[3][c], board[2][c], board[1][c], board[0][c]]).reverse();
-            for (let r = 0; r < 4; r++) board[r][c] = col[r];
-          }
-        }
-        if (JSON.stringify(board) !== prev) { addTile(); draw(); }
-      }
-
-      function tileColor(v) {
-        const map = { 0: "#111522", 2: "#1e293b", 4: "#334155", 8: "#ea580c", 16: "#ff5a1f", 32: "#e11d48", 64: "#dc2626", 128: "#0284c7", 256: "#00d4ff", 512: "#7c3aed", 1024: "#10b981", 2048: "#f59e0b" };
-        return map[v] || "#f59e0b";
-      }
-
-      function draw() {
-        domArea.innerHTML = `<div class="grid grid-cols-4 gap-2 p-2.5 rounded-2xl bg-[#0b0e17] border border-white/10">
-          ${board.flat().map(v => `<div class="aspect-square rounded-xl flex items-center justify-center font-black text-lg sm:text-xl text-white transition" style="background:${tileColor(v)}">${v || ""}</div>`).join("")}
-        </div>`;
-      }
-
-      addTile(); addTile(); draw();
-      gameDirHandler = move;
-      gameKeyHandler = (e) => {
-        if (e.key === "ArrowLeft") move("left");
-        if (e.key === "ArrowRight") move("right");
-        if (e.key === "ArrowUp") move("up");
-        if (e.key === "ArrowDown") move("down");
-      };
-      window.addEventListener("keydown", gameKeyHandler);
-    }
-
-    // 6. MEMORY FLIP
-    function launchMemory(domArea) {
-      domArea.classList.remove("hidden");
-      const icons = ["🔥", "⚡", "🚀", "💎", "🎮", "🧠", "👑", "🎯"];
-      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5).map((sym, i) => ({ i, sym, open: false, done: false }));
-      let flipped = [], lock = false, matches = 0;
-      setGameScore(0);
-
-      function draw() {
-        domArea.innerHTML = "";
-        const grid = document.createElement("div");
-        grid.className = "grid grid-cols-4 gap-2.5 p-3 rounded-2xl bg-[#0b0e17] border border-white/10";
-        deck.forEach(card => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = `aspect-square rounded-xl text-2xl font-bold flex items-center justify-center border transition ${card.open || card.done ? "bg-[#1a2235] border-[#00d4ff]/50" : "bg-[#111624] border-white/10 hover:border-[#ff5a1f]/50"}`;
-          b.textContent = card.open || card.done ? card.sym : "?";
-          b.addEventListener("click", () => {
-            if (lock || card.open || card.done) return;
-            card.open = true;
-            flipped.push(card);
-            beep(460, 0.04);
-            draw();
-            if (flipped.length === 2) {
-              lock = true;
-              setTimeout(() => {
-                if (flipped[0].sym === flipped[1].sym) {
-                  flipped[0].done = flipped[1].done = true;
-                  matches++;
-                  setGameScore(currentScore + 50);
-                  beep(760, 0.08, "triangle");
-                } else {
-                  flipped[0].open = flipped[1].open = false;
-                }
-                flipped = []; lock = false;
-                draw();
-                if (matches === icons.length) {
-                  showGameOver("All Matched! 🏆", `Score: ${currentScore}`);
-                }
-              }, 480);
-            }
-          });
-          grid.appendChild(b);
-        });
-        domArea.appendChild(grid);
-      }
-      draw();
-    }
-
-    function init() {
-      loadState();
-      renderColorPicker();
-      renderAll();
-      if (window.lucide) lucide.createIcons();
-
-      const searchInput = document.getElementById("searchInput");
-      const clearBtn = document.getElementById("clearSearchBtn");
-      searchInput.addEventListener("input", (e) => {
-        state.search = e.target.value;
-        clearBtn.classList.toggle("hidden", state.search.length === 0);
-        renderAll();
-      });
-      clearBtn.addEventListener("click", () => {
-        state.search = "";
-        searchInput.value = "";
-        clearBtn.classList.add("hidden");
-        renderAll();
-      });
-
-      document.getElementById("launchModeBtn").addEventListener("click", () => {
-        state.instantLaunch = !state.instantLaunch;
-        saveState();
-        updateHeaderToggles();
-        showToast(state.instantLaunch ? "Mode: 1-Tap Direct Open" : "Mode: Show Details Sheet First");
-      });
-
-      document.getElementById("compactToggleBtn").addEventListener("click", () => {
-        state.compact = !state.compact;
-        saveState();
-        renderAppsGrid();
-        showToast(state.compact ? "Compact Grid View" : "Standard Grid View");
-      });
-
-      document.querySelectorAll(".dock-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.activeCategory = btn.getAttribute("data-nav");
-          state.search = "";
-          searchInput.value = "";
-          clearBtn.classList.add("hidden");
-          renderAll();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
-
-      document.getElementById("viewAllFavBtn").addEventListener("click", () => {
-        state.activeCategory = "Favorites";
-        renderAll();
-      });
-      document.getElementById("clearRecentBtn").addEventListener("click", () => {
-        state.recent = [];
-        saveState();
-        renderRecent();
-        showToast("Cleared recent apps");
-      });
-
-      document.getElementById("resetFilterBtn").addEventListener("click", () => {
-        state.activeCategory = "All";
-        state.search = "";
-        searchInput.value = "";
-        clearBtn.classList.add("hidden");
-        renderAll();
-      });
-      document.getElementById("emptyAddBtn").addEventListener("click", () => {
-        document.getElementById("addAppModal").classList.remove("hidden");
-      });
-
-      document.getElementById("exportJsonBtn").addEventListener("click", exportAppsJson);
-      document.getElementById("copyJsonFromModalBtn").addEventListener("click", exportAppsJson);
-
-      document.getElementById("infoBannerBtn").addEventListener("click", () => {
-        document.getElementById("apkGuideModal").classList.remove("hidden");
-      });
-      document.getElementById("closeApkModalBtn").addEventListener("click", () => {
-        document.getElementById("apkGuideModal").classList.add("hidden");
-      });
-      document.getElementById("doneApkModalBtn").addEventListener("click", () => {
-        document.getElementById("apkGuideModal").classList.add("hidden");
-      });
-
-      // In-App Viewer events
-      document.getElementById("viewerCloseBtn").addEventListener("click", () => {
-        document.getElementById("viewerFrame").src = "about:blank";
-        document.getElementById("inAppViewerModal").classList.add("hidden");
-      });
-      document.getElementById("viewerReloadBtn").addEventListener("click", () => {
-        const f = document.getElementById("viewerFrame");
-        f.src = f.src;
-      });
-
-      // Game Player events
-      document.getElementById("gpCloseBtn").addEventListener("click", () => {
-        stopActiveGame();
-        document.getElementById("gamePlayerModal").classList.add("hidden");
-        renderArcadeSection();
-      });
-      document.getElementById("gpRestartBtn").addEventListener("click", () => {
-        if (activeGameId) startInstantGame(activeGameId);
-      });
-      document.getElementById("gpOverlayBtn").addEventListener("click", () => {
-        if (activeGameId) startInstantGame(activeGameId);
-      });
-      document.getElementById("gpMuteBtn").addEventListener("click", () => {
-        state.muted = !state.muted;
-        saveState();
-        showToast(state.muted ? "Sound Muted" : "Sound On");
-      });
-      document.querySelectorAll(".gp-ctrl").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (gameDirHandler) gameDirHandler(btn.getAttribute("data-dir"));
-        });
-      });
-
-      // Launch Modal
-      document.getElementById("closeLaunchModalBtn").addEventListener("click", () => {
-        document.getElementById("launchModal").classList.add("hidden");
-      });
-      document.getElementById("modalOpenDirectBtn").addEventListener("click", () => {
-        if (selectedModalApp) recordRecent(selectedModalApp.id);
-        document.getElementById("launchModal").classList.add("hidden");
-      });
-      document.getElementById("modalOpenInAppBtn").addEventListener("click", () => {
-        if (selectedModalApp) {
-          document.getElementById("launchModal").classList.add("hidden");
-          openInAppViewer(selectedModalApp);
-        }
-      });
-      document.getElementById("modalFavBtn").addEventListener("click", () => {
-        if (!selectedModalApp) return;
-        toggleFavorite(selectedModalApp.id);
-        const isFav = state.favorites.includes(selectedModalApp.id);
-        document.getElementById("modalFavText").textContent = isFav ? "Unpin Favorite" : "Pin Favorite";
-      });
-      document.getElementById("modalCopyUrlBtn").addEventListener("click", () => {
-        if (selectedModalApp) copyText(selectedModalApp.url, "App URL copied!");
-      });
-      document.getElementById("modalDeleteCustomBtn").addEventListener("click", () => {
-        if (!selectedModalApp || !selectedModalApp.custom) return;
-        state.customApps = state.customApps.filter(a => a.id !== selectedModalApp.id);
-        state.favorites = state.favorites.filter(id => id !== selectedModalApp.id);
-        state.recent = state.recent.filter(id => id !== selectedModalApp.id);
-        saveState();
-        document.getElementById("launchModal").classList.add("hidden");
-        renderAll();
-        showToast("Custom app removed");
-      });
-
-      // Add Custom App Modal
-      document.getElementById("openAddModalBtn").addEventListener("click", () => {
-        document.getElementById("addAppModal").classList.remove("hidden");
-      });
-      document.getElementById("closeAddModalBtn").addEventListener("click", () => {
-        document.getElementById("addAppModal").classList.add("hidden");
-      });
-      document.getElementById("addAppForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("customName").value.trim();
-        let url = document.getElementById("customUrl").value.trim();
-        const cat = document.getElementById("customCategory").value;
-        let badge = document.getElementById("customBadge").value.trim().toUpperCase();
-
-        if (!name || !url) return;
-        if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-        if (!badge) badge = name.slice(0, 2).toUpperCase();
-
-        const newApp = {
-          id: "custom_" + Date.now(),
-          name,
-          cat,
-          url,
-          badge,
-          color: selectedCustomColor,
-          tags: "custom user added",
-          custom: true
+          if (ps[ps.length-1].x < w - 180) ps.push({x:w+20, t:60+Math.random()*(h-220), ok:false});
+          if (ps[0].x < -60) ps.shift();
+          ctx.fillStyle="#00d4ff"; ctx.beginPath(); ctx.arc(65,y,11,0,6.28); ctx.fill();
+          raf = requestAnimationFrame(lp);
+        })();
+      } else if (id === "brick") {
+        cv.classList.remove("hidden");
+        const w = Math.min(360, innerWidth - 24), h = Math.min(440, innerHeight - 140);
+        cv.width = w; cv.height = h; const ctx = cv.getContext("2d");
+        let px = w/2-40, bx = w/2, by = h-50, vx = 3.2, vy = -3.4;
+        const br = []; for(let r=0;r<5;r++) for(let c=0;c<6;c++) br.push({x:10+c*((w-20)/6), y:36+r*24, bw:(w-20)/6-4, ok:true, col:["#ff5a1f","#f43f5e","#a855f7","#00d4ff","#10b981"][r]});
+        cv.onpointermove = e => { const rc = cv.getBoundingClientRect(); px = Math.max(0, Math.min(w-80, e.clientX-rc.left-40)); };
+        (function lp(){
+          bx+=vx; by+=vy; if(bx<7||bx>w-7)vx*=-1; if(by<7)vy*=-1;
+          if(by>h-24 && by<h-10 && bx>px && bx<px+80) vy=-Math.abs(vy);
+          if(by>h+10) return over("Dropped!", "Score: " + score);
+          ctx.fillStyle="#080b12"; ctx.fillRect(0,0,w,h);
+          let left=0; br.forEach(b=>{ if(!b.ok)return; left++; if(bx>b.x&&bx<b.x+b.bw&&by>b.y&&by<b.y+18){b.ok=false;vy*=-1;setSc(score+15);} ctx.fillStyle=b.col; ctx.fillRect(b.x,b.y,b.bw,18); });
+          ctx.fillStyle="#00d4ff"; ctx.fillRect(px,h-20,80,10);
+          ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(bx,by,7,0,6.28); ctx.fill();
+          if(!left) return over("Stage Clear! 🏆", "Score: " + score);
+          raf = requestAnimationFrame(lp);
+        })();
+      } else if (id === "space") {
+        cv.classList.remove("hidden"); pd.classList.remove("hidden");
+        const w = Math.min(350, innerWidth - 24), h = Math.min(400, innerHeight - 230);
+        cv.width = w; cv.height = h; const ctx = cv.getContext("2d");
+        let px = w/2, bs = [], es = [], f = 0;
+        cv.onpointermove = e => { px = Math.max(16, Math.min(w-16, e.clientX - cv.getBoundingClientRect().left)); };
+        dirFn = d => { if(d==="left")px=Math.max(16,px-26); if(d==="right")px=Math.min(w-16,px+26); };
+        (function lp(){
+          f++; if(f%12===0)bs.push({x:px,y:h-34}); if(f%36===0)es.push({x:18+Math.random()*(w-36),y:-14,s:1.8+Math.min(2.4,score/220)});
+          ctx.fillStyle="#060810"; ctx.fillRect(0,0,w,h);
+          bs.forEach(b=>b.y-=7); bs=bs.filter(b=>b.y>-10);
+          let dead=false;
+          es.forEach(e=>{ e.y+=e.s; if(e.y>h-20)dead=true; bs.forEach(b=>{ if(!e.h&&Math.abs(b.x-e.x)<16&&Math.abs(b.y-e.y)<16){e.h=true;b.y=-99;setSc(score+20);} }); });
+          es=es.filter(e=>!e.h);
+          ctx.fillStyle="#00d4ff"; bs.forEach(b=>ctx.fillRect(b.x-2,b.y,4,10));
+          ctx.fillStyle="#ff5a1f"; es.forEach(e=>{ctx.beginPath();ctx.arc(e.x,e.y,11,0,6.28);ctx.fill();});
+          ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(px,h-34); ctx.lineTo(px-14,h-12); ctx.lineTo(px+14,h-12); ctx.fill();
+          if(dead) return over("Breached!", "Score: " + score);
+          raf = requestAnimationFrame(lp);
+        })();
+      } else if (id === "g2048") {
+        dm.classList.remove("hidden"); pd.classList.remove("hidden");
+        let bd = Array.from({length:4},()=>[0,0,0,0]);
+        const add = () => { const em=[]; for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!bd[r][c])em.push([r,c]); if(em.length){const[r,c]=em[Math.floor(Math.random()*em.length)];bd[r][c]=Math.random()<.9?2:4;} };
+        const sl = r => { let a=r.filter(Boolean); for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;setSc(score+a[i]);a[i+1]=0;} a=a.filter(Boolean); while(a.length<4)a.push(0); return a; };
+        const drw = () => { dm.innerHTML = `<div class="grid grid-cols-4 gap-2 p-2.5 rounded-2xl bg-[#0b0e17] border border-white/10">${bd.flat().map(v=>`<div class="aspect-square rounded-xl flex items-center justify-center font-black text-lg text-white" style="background:${v?"#ff5a1f":"#151a28"}">${v||""}</div>`).join("")}</div>`; };
+        dirFn = d => {
+          const p = JSON.stringify(bd);
+          if(d==="left")bd=bd.map(sl);
+          if(d==="right")bd=bd.map(r=>sl([...r].reverse()).reverse());
+          if(d==="up")for(let c=0;c<4;c++){const col=sl([bd[0][c],bd[1][c],bd[2][c],bd[3][c]]);for(let r=0;r<4;r++)bd[r][c]=col[r];}
+          if(d==="down")for(let c=0;c<4;c++){const col=sl([bd[3][c],bd[2][c],bd[1][c],bd[0][c]]).reverse();for(let r=0;r<4;r++)bd[r][c]=col[r];}
+          if(JSON.stringify(bd)!==p){add();drw();}
         };
-
-        state.customApps.unshift(newApp);
-        state.favorites.unshift(newApp.id);
-        saveState();
-
-        document.getElementById("addAppForm").reset();
-        document.getElementById("addAppModal").classList.add("hidden");
-        state.activeCategory = "All";
-        renderAll();
-        showToast(`Added "${name}" with live logo!`);
-      });
-
-      ["launchModal", "addAppModal", "apkGuideModal"].forEach(id => {
-        const el = document.getElementById(id);
-        el.addEventListener("click", (e) => {
-          if (e.target === el) el.classList.add("hidden");
-        });
-      });
+        add(); add(); drw();
+      } else if (id === "memory") {
+        dm.classList.remove("hidden");
+        const syms = ["🔥","⚡","🚀","💎","🎮","🧠","👑","🎯"];
+        const dk = [...syms,...syms].sort(()=>Math.random()-.5).map(s=>({s,o:false,d:false}));
+        let fl=[], lk=false, m=0;
+        const drw = () => {
+          dm.innerHTML = "";
+          const g = document.createElement("div"); g.className="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-[#0b0e17] border border-white/10";
+          dk.forEach(c => {
+            const b = document.createElement("button");
+            b.className = "aspect-square rounded-xl text-2xl bg-[#151b2b] border border-white/10";
+            b.textContent = (c.o||c.d) ? c.s : "?";
+            b.onclick = () => {
+              if(lk||c.o||c.d)return; c.o=true; fl.push(c); drw();
+              if(fl.length===2){ lk=true; setTimeout(()=>{ if(fl[0].s===fl[1].s){fl[0].d=fl[1].d=true;m++;setSc(score+50);}else{fl[0].o=fl[1].o=false;} fl=[];lk=false;drw(); if(m===8)over("All Matched! 🏆","Score: "+score); }, 420); }
+            };
+            g.appendChild(b);
+          });
+          dm.appendChild(g);
+        };
+        drw();
+      }
     }
 
-    window.addEventListener("DOMContentLoaded", init);
+    load(); render();
+    document.getElementById("searchInput").oninput = e => { state.q = e.target.value; render(); };
+    document.getElementById("openAddBtn").onclick = () => document.getElementById("addModal").classList.remove("hidden");
+    document.getElementById("closeAddBtn").onclick = () => document.getElementById("addModal").classList.add("hidden");
+    document.getElementById("addForm").onsubmit = e => {
+      e.preventDefault();
+      let u = document.getElementById("gUrl").value.trim();
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      state.custom.unshift({ id: "cg_" + Date.now(), name: document.getElementById("gName").value.trim(), cat: document.getElementById("gCat").value, url: u, icon: "🎮", color: "#ff5a1f" });
+      save(); document.getElementById("addForm").reset(); document.getElementById("addModal").classList.add("hidden"); render();
+    };
+    document.getElementById("gpClose").onclick = () => { stopG(); document.getElementById("gpModal").classList.add("hidden"); };
+    document.getElementById("gpRestart").onclick = () => startOfflineGame(activeId);
+    document.getElementById("gpOverBtn").onclick = () => startOfflineGame(activeId);
+    document.querySelectorAll(".gp-btn").forEach(b => b.onclick = () => dirFn && dirFn(b.getAttribute("data-dir")));
   </script>
 </body>
 </html>

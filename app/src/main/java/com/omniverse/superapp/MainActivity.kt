@@ -2,6 +2,7 @@ package com.omniverse.superapp
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -12,9 +13,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
@@ -23,25 +22,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var topBar: LinearLayout
     private lateinit var progressBar: ProgressBar
     private lateinit var txtAppTitle: TextView
-    private lateinit var btnDesktop: TextView
     private lateinit var fullscreenContainer: FrameLayout
 
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
-    private var filePathCallback: ValueCallback<Array<Uri>>? = null
-    private var isDesktopMode = false
+    private var isLandscape = false
 
     private val homeUrl = "file:///android_asset/index.html"
     private val mobileUA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
-    private val desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val results = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
-        filePathCallback?.onReceiveValue(results)
-        filePathCallback = null
-    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,7 +40,6 @@ class MainActivity : AppCompatActivity() {
         topBar = findViewById(R.id.topBar)
         progressBar = findViewById(R.id.progressBar)
         txtAppTitle = findViewById(R.id.txtAppTitle)
-        btnDesktop = findViewById(R.id.btnDesktop)
         fullscreenContainer = findViewById(R.id.fullscreenContainer)
 
         setupWebView()
@@ -65,26 +52,23 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         webView.setBackgroundColor(Color.parseColor("#06070B"))
-        val settings = webView.settings
-        settings.javaScriptEnabled = true
-        settings.domStorageEnabled = true
-        settings.databaseEnabled = true
-        settings.allowFileAccess = true
-        settings.allowContentAccess = true
-        settings.mediaPlaybackRequiresUserGesture = false
-        settings.useWideViewPort = true
-        settings.loadWithOverviewMode = true
-        settings.builtInZoomControls = true
-        settings.displayZoomControls = false
-        settings.setSupportMultipleWindows(false)
-        settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-        settings.userAgentString = mobileUA
+        val s = webView.settings
+        s.javaScriptEnabled = true
+        s.domStorageEnabled = true
+        s.databaseEnabled = true
+        s.allowFileAccess = true
+        s.allowContentAccess = true
+        s.mediaPlaybackRequiresUserGesture = false
+        s.useWideViewPort = true
+        s.loadWithOverviewMode = true
+        s.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        s.userAgentString = mobileUA
 
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
         cm.setAcceptThirdPartyCookies(webView, true)
 
-        webView.addJavascriptInterface(OmniverseBridge(), "OmniverseAndroid")
+        webView.addJavascriptInterface(GameBridge(), "OmniverseGames")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -93,15 +77,9 @@ class MainActivity : AppCompatActivity() {
                     return false
                 }
                 return try {
-                    val intent = if (url.startsWith("intent://")) {
-                        Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
-                    } else {
-                        Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    }
-                    startActivity(intent)
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                     true
                 } catch (e: Exception) {
-                    Toast.makeText(this@MainActivity, "App not installed on device", Toast.LENGTH_SHORT).show()
                     true
                 }
             }
@@ -110,17 +88,14 @@ class MainActivity : AppCompatActivity() {
                 val isHome = url == null || url.startsWith("file:///android_asset")
                 topBar.visibility = if (isHome) View.GONE else View.VISIBLE
                 progressBar.visibility = if (isHome) View.GONE else View.VISIBLE
-                if (isHome && isDesktopMode) {
-                    applyDesktopMode(false, reload = false)
+                if (isHome && isLandscape) {
+                    isLandscape = false
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 progressBar.visibility = View.GONE
-                val isHome = url == null || url.startsWith("file:///android_asset")
-                if (!isHome && !view?.title.isNullOrBlank()) {
-                    txtAppTitle.text = view?.title
-                }
                 CookieManager.getInstance().flush()
             }
         }
@@ -148,52 +123,30 @@ class MainActivity : AppCompatActivity() {
                 customViewCallback?.onCustomViewHidden()
                 customView = null
             }
-
-            override fun onShowFileChooser(
-                webView: WebView?,
-                filePathCallback: ValueCallback<Array<Uri>>?,
-                fileChooserParams: FileChooserParams?
-            ): Boolean {
-                this@MainActivity.filePathCallback?.onReceiveValue(null)
-                this@MainActivity.filePathCallback = filePathCallback
-                return try {
-                    val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                        type = "*/*"
-                    }
-                    fileChooserLauncher.launch(intent)
-                    true
-                } catch (e: Exception) {
-                    this@MainActivity.filePathCallback = null
-                    false
-                }
-            }
         }
     }
 
     private fun setupTopBar() {
-        findViewById<TextView>(R.id.btnHome).setOnClickListener {
-            goHome()
-        }
+        findViewById<TextView>(R.id.btnHome).setOnClickListener { goHome() }
         findViewById<TextView>(R.id.btnBack).setOnClickListener {
             if (webView.canGoBack()) webView.goBack() else goHome()
         }
-        findViewById<TextView>(R.id.btnReload).setOnClickListener {
-            webView.reload()
+        findViewById<TextView>(R.id.btnReload).setOnClickListener { webView.reload() }
+        findViewById<TextView>(R.id.btnRotate).setOnClickListener {
+            isLandscape = !isLandscape
+            requestedOrientation = if (isLandscape) {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
         }
-        btnDesktop.setOnClickListener {
-            applyDesktopMode(!isDesktopMode, reload = true)
-        }
-    }
-
-    private fun applyDesktopMode(enabled: Boolean, reload: Boolean) {
-        isDesktopMode = enabled
-        webView.settings.userAgentString = if (enabled) desktopUA else mobileUA
-        btnDesktop.setTextColor(Color.parseColor(if (enabled) "#00D4FF" else "#9CA3AF"))
-        if (reload) webView.reload()
     }
 
     private fun goHome() {
-        applyDesktopMode(false, reload = false)
+        if (isLandscape) {
+            isLandscape = false
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         webView.loadUrl(homeUrl)
     }
 
@@ -212,12 +165,15 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    inner class OmniverseBridge {
+    inner class GameBridge {
         @JavascriptInterface
-        fun openApp(name: String, url: String, desktop: Boolean) {
+        fun openGame(name: String, url: String, landscape: Boolean) {
             runOnUiThread {
                 txtAppTitle.text = name
-                applyDesktopMode(desktop, reload = false)
+                if (landscape) {
+                    isLandscape = true
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                }
                 webView.loadUrl(url)
             }
         }

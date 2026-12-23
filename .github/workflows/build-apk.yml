@@ -1,4 +1,4 @@
-name: Build OMNIVERSE Android APK
+name: Build OMNIVERSE GAME CENTER APK
 
 on:
   push:
@@ -26,8 +26,8 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload OMNIVERSE APK
+      - name: Upload OMNIVERSE GAME CENTER APK
         uses: actions/upload-artifact@v4
         with:
-          name: OMNIVERSE-SuperApp-APK
+          name: OMNIVERSE-GAME-CENTER-APK
           path: app/build/outputs/apk/debug/app-debug.apk

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "OmniverseSuperApp"
+rootProject.name = "OmniverseGameCenter"
 include(":app")
