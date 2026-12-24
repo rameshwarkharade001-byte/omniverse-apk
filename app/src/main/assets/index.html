@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 9 -->
+<!-- OMNIVERSE_UI_VERSION: 10 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -142,6 +142,15 @@
       box-shadow: 0 4px 14px rgba(255,122,26,0.45);
     }
 
+    /* Visual Category Quick Grid (6 vibrant cards) */
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cat-card {
+      padding: 11px 10px; border-radius: 16px; text-align: left;
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 800; color: #fff;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
     /* Horizontal Shelf */
     .h-row { display: flex; gap: 11px; overflow-x: auto; }
     .h-tile { width: 76px; flex-shrink: 0; text-align: center; }
@@ -207,6 +216,12 @@
     }
     .stat-val { font-size: 17px; font-weight: 800; color: #fff; }
     .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .share-btn {
+      width: 100%; padding: 12px; border-radius: 16px;
+      background: #1b1f2a; border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
 
     /* Infinite Loader Spinner */
     .auto-loader {
@@ -219,7 +234,19 @@
       animation: sp 0.7s linear infinite;
     }
     @keyframes sp { to { transform: rotate(360deg); } }
-    .empty-msg { font-size: 12px; color: var(--muted); text-align: center; padding: 18px 8px; }
+    .empty-msg { font-size: 12px; color: var(--muted); text-align: center; padding: 16px 8px; }
+
+    /* Instant Launch Toast Overlay */
+    .launch-toast {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0,0,0,0.82); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    }
+    .launch-ring {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid rgba(255,122,26,0.25); border-top-color: var(--accent);
+      animation: sp 0.65s linear infinite;
+    }
 
     /* Shimmer */
     .shimmer {
@@ -271,11 +298,18 @@
 </head>
 <body>
 
+  <!-- Instant Launch Overlay -->
+  <div id="launchOverlay" class="launch-toast hidden">
+    <div class="launch-ring"></div>
+    <div id="launchTitle" style="font-size:15px;font-weight:800;color:#fff;">Launching game...</div>
+    <div style="font-size:11px;color:#9ca3af;">Auto-adjusting screen</div>
+  </div>
+
   <!-- Header -->
   <header class="hdr">
     <div class="hdr-left">
       <div class="brand">Omniverse</div>
-      <span id="livePill" class="live-pill">TURBO</span>
+      <span id="livePill" class="live-pill">PRO</span>
     </div>
     <div class="hdr-actions">
       <button id="toggleSearchBtn" class="icon-btn tap" type="button" aria-label="Search">
@@ -303,7 +337,7 @@
   <div id="searchWrap" class="search-box hidden">
     <div class="search-row">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="searchInput" class="search-input" type="text" placeholder="Search 2,500+ games (Car, Ludo, Bike, Sniper, Cricket...)" />
+      <input id="searchInput" class="search-input" type="text" placeholder="Instant search (Car, Ludo, Bike, Sniper, Cricket...)" />
       <button id="clearSearchBtn" class="search-clear hidden" type="button">✕</button>
     </div>
     <div id="quickSearchChips" class="search-chips no-sb"></div>
@@ -318,7 +352,7 @@
         <div id="searchStatus" class="sec-sub"></div>
       </div>
       <div id="searchGrid" class="grid-4"></div>
-      <div id="searchEmpty" class="empty-msg hidden">No exact match yet. Keep scrolling Home to load more categories, or try Car, Bike, Sniper, Puzzle, Racing!</div>
+      <div id="searchEmpty" class="empty-msg hidden">Try Car, Bike, Racing, Sniper, Puzzle, or Action!</div>
     </section>
 
     <!-- Initial Skeleton -->
@@ -351,8 +385,15 @@
         <div id="heroCarousel" class="hero-row no-sb"></div>
       </section>
 
-      <!-- Quick Genre Chips -->
-      <div id="homeGenreRow" class="search-chips no-sb" style="padding:0;"></div>
+      <!-- Vibrant 6-Category Quick Launch Grid -->
+      <section class="cat-grid">
+        <button type="button" class="cat-card tap" data-cat="Racing" data-gmid="5" style="background:linear-gradient(135deg,#2a1612,#17131a);">🏎️ Racing</button>
+        <button type="button" class="cat-card tap" data-cat="Action" data-gmid="1" style="background:linear-gradient(135deg,#291627,#17131a);">⚔️ Action</button>
+        <button type="button" class="cat-card tap" data-cat="Shooting" data-gmid="8" style="background:linear-gradient(135deg,#18242e,#17131a);">🔫 Sniper</button>
+        <button type="button" class="cat-card tap" data-cat="Sports" data-gmid="9" style="background:linear-gradient(135deg,#132a1d,#17131a);">🏏 Sports</button>
+        <button type="button" class="cat-card tap" data-cat="Puzzle" data-gmid="7" style="background:linear-gradient(135deg,#252012,#17131a);">🧩 Puzzle</button>
+        <button type="button" class="cat-card tap" data-cat="Multiplayer" data-gmid="6" style="background:linear-gradient(135deg,#1d1930,#17131a);">👥 2 Player</button>
+      </section>
 
       <!-- Fresh New Releases -->
       <section class="card">
@@ -369,7 +410,6 @@
           <div class="sec-title">Explore unlimited</div>
           <span id="liveCountTag" class="sec-sub"></span>
         </div>
-        <!-- Orientation Quick Filter -->
         <div style="display:flex;gap:6px;margin-bottom:12px;">
           <button type="button" class="mini-chip active tap" data-ori="all">All</button>
           <button type="button" class="mini-chip tap" data-ori="wide">🎮 Landscape</button>
@@ -377,7 +417,7 @@
         </div>
         <div id="trendingGrid" class="grid-4"></div>
         <div id="homeSentinel" class="auto-loader">
-          <span class="spin"></span>
+          <span id="homeSpin" class="spin"></span>
           <span id="homeLoaderText">Loading more games...</span>
         </div>
       </section>
@@ -402,8 +442,8 @@
         </div>
         <div id="allGamesGrid" class="grid-4"></div>
         <div id="gamesSentinel" class="auto-loader">
-          <span class="spin"></span>
-          <span>Auto-loading more...</span>
+          <span id="gamesSpin" class="spin"></span>
+          <span id="gamesLoaderText">Auto-loading more...</span>
         </div>
       </div>
     </div>
@@ -433,6 +473,10 @@
           <div class="stat-lbl">Favorites</div>
         </div>
       </div>
+
+      <button id="shareAppBtn" class="share-btn tap" type="button">
+        <span>🚀 Share Omniverse with Friends</span>
+      </button>
 
       <section class="card">
         <div class="sec-hdr">
@@ -503,18 +547,42 @@
       { key: "3D", label: "🧊 3D", gmId: "10" }
     ];
 
-    const QUICK_SEARCHES = ["Car", "Racing", "Bike", "Ludo", "Sniper", "Cricket", "Chess", "Stickman", "Zombie", "Football", "2 Player", "Mario"];
+    const QUICK_SEARCHES = ["Car", "Racing", "Bike", "Ludo", "Sniper", "Cricket", "Chess", "Stickman", "Zombie", "Football", "2 Player", "Subway"];
 
-    // GameMonetize NUMERIC category IDs (1..22) = 2,500+ REAL UNIQUE GAMES!
-    const NUMERIC_QUEUE = [];
-    const shuffledIds = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
-    for (let i = shuffledIds.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffledIds[i], shuffledIds[j]] = [shuffledIds[j], shuffledIds[i]];
-    }
-    NUMERIC_QUEUE.push({ cat: "0", pop: "newest", tag: "gamemonetize_new" });
-    shuffledIds.forEach(id => NUMERIC_QUEUE.push({ cat: String(id), pop: "mostplayed", tag: "gm_cat_" + id }));
-    shuffledIds.forEach(id => NUMERIC_QUEUE.push({ cat: String(id), pop: "newest", tag: "gm_new_" + id }));
+    // Smart Synonym Expansion so search is INSTANT and NEVER feels empty!
+    const SYNONYMS = {
+      ludo: ["ludo", "board", "dice", "chess", "card", "checkers", "solitaire", "mahjong", "domino"],
+      cricket: ["cricket", "sport", "ball", "baseball", "bat", "tennis", "golf"],
+      car: ["car", "race", "racing", "drift", "drive", "truck", "parking", "rally", "taxi"],
+      bike: ["bike", "moto", "motorcycle", "cycle", "bmx", "stunt"],
+      sniper: ["sniper", "gun", "shoot", "shooter", "fps", "war", "rifle", "commando"],
+      subway: ["subway", "runner", "run", "surf", "rush", "dash", "temple"],
+      vex: ["vex", "stickman", "parkour", "jump", "platform", "obby"],
+      football: ["football", "soccer", "goal", "kick", "penalty"],
+      "2 player": ["2 player", "multiplayer", "two player", "vs", "duel", "battle", "io"]
+    };
+
+    // Only VERIFIED high-density GameMonetize category IDs (0..12) = ZERO empty slow requests!
+    const FAST_QUEUE = [
+      { cat: "0", pop: "newest", tag: "gamemonetize_new" },
+      { cat: "5", pop: "mostplayed", tag: "gm_5" },
+      { cat: "1", pop: "mostplayed", tag: "gm_1" },
+      { cat: "8", pop: "mostplayed", tag: "gm_8" },
+      { cat: "9", pop: "mostplayed", tag: "gm_9" },
+      { cat: "2", pop: "mostplayed", tag: "gm_2" },
+      { cat: "4", pop: "mostplayed", tag: "gm_4" },
+      { cat: "6", pop: "mostplayed", tag: "gm_6" },
+      { cat: "7", pop: "mostplayed", tag: "gm_7" },
+      { cat: "3", pop: "mostplayed", tag: "gm_3" },
+      { cat: "10", pop: "mostplayed", tag: "gm_10" },
+      { cat: "11", pop: "mostplayed", tag: "gm_11" },
+      { cat: "12", pop: "mostplayed", tag: "gm_12" },
+      { cat: "5", pop: "newest", tag: "gm_5n" },
+      { cat: "1", pop: "newest", tag: "gm_1n" },
+      { cat: "8", pop: "newest", tag: "gm_8n" },
+      { cat: "9", pop: "newest", tag: "gm_9n" },
+      { cat: "2", pop: "newest", tag: "gm_2n" }
+    ];
 
     let allGames = [];
     let gameMap = new Map();
@@ -522,14 +590,13 @@
     let customFeatured = [];
     let activeTab = "Home";
     let activeCat = "All";
-    let activeOri = "all"; // all | wide | tall
+    let activeOri = "all";
     let queueIdx = 0;
     let isFetching = false;
     let fetchUnlockTimer = null;
     let hasLiveNetworkData = false;
     let currentSearchQuery = "";
 
-    // Incremental rendering pointers (ZERO DOM rebuilds = 10x faster image loading!)
     let homeRenderedCount = 0;
     let gamesRenderedCount = 0;
     let heroBuilt = false;
@@ -537,6 +604,7 @@
 
     let recents = JSON.parse(localStorage.getItem("omni_recents_v6") || "[]");
     let favs = JSON.parse(localStorage.getItem("omni_favs_v6") || "[]");
+    let recentSearches = JSON.parse(localStorage.getItem("omni_searches_v10") || "[]");
 
     const _decTa = document.createElement("textarea");
     function decodeHtml(s) {
@@ -577,14 +645,16 @@
       return list.map(g => {
         const w = parseInt(g.width, 10) || 800;
         const h = parseInt(g.height, 10) || 600;
+        const title = decodeHtml(g.title || "Game").trim();
+        const category = decodeHtml(g.category || "Arcade").trim();
+        const tags = decodeHtml(g.tags || "").toLowerCase();
         return {
           id: "gm-" + g.id,
-          title: decodeHtml(g.title || "Game").trim(),
+          title,
           thumb: g.thumb || "",
           url: g.url || "",
-          category: decodeHtml(g.category || "Arcade").trim(),
-          tags: decodeHtml(g.tags || "").toLowerCase(),
-          desc: decodeHtml(g.description || "").toLowerCase(),
+          category,
+          searchBlob: (title + " " + category + " " + tags).toLowerCase(),
           landscape: w > h * 1.06
         };
       }).filter(g => g.url && g.thumb);
@@ -616,6 +686,12 @@
       const totalPlays = parseInt(localStorage.getItem("omni_total_plays") || "0", 10) + 1;
       localStorage.setItem("omni_total_plays", String(totalPlays));
       renderRecents();
+
+      // Instant tactile launch feedback
+      document.getElementById("launchTitle").textContent = "Launching " + g.title + "...";
+      document.getElementById("launchOverlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("launchOverlay").classList.add("hidden"), 2500);
+
       if (window.OmniverseGames && window.OmniverseGames.openGame) {
         window.OmniverseGames.openGame(g.title, g.url, !!g.landscape);
       } else {
@@ -636,16 +712,20 @@
       renderMe();
     }
 
-    // Event delegation = ZERO per-tile listener overhead!
     document.addEventListener("click", (e) => {
       const favEl = e.target.closest("[data-fav]");
-      if (favEl) {
-        toggleFavById(favEl.dataset.fav);
-        return;
-      }
+      if (favEl) { toggleFavById(favEl.dataset.fav); return; }
       const gEl = e.target.closest("[data-gid]");
-      if (gEl) {
-        playGameById(gEl.dataset.gid);
+      if (gEl) { playGameById(gEl.dataset.gid); return; }
+      const catEl = e.target.closest("[data-cat]");
+      if (catEl) {
+        activeCat = catEl.dataset.cat;
+        const gmId = catEl.dataset.gmid;
+        renderChips();
+        switchTab("Games");
+        if (gmId && gmId !== "0" && window.OmniverseGames && window.OmniverseGames.fetchCatalogBatch) {
+          window.OmniverseGames.fetchCatalogBatch("gm_" + gmId, gmId, 1, "mostplayed");
+        }
       }
     });
 
@@ -671,10 +751,9 @@
     function getFilteredGamesTabList() {
       if (activeCat === "All") return allGames;
       const key = activeCat.toLowerCase();
-      return allGames.filter(g => (g.category + " " + g.tags + " " + g.title).toLowerCase().includes(key));
+      return allGames.filter(g => (g.searchBlob || (g.category + " " + g.title).toLowerCase()).includes(key));
     }
 
-    // ULTRA-FAST incremental append (only adds 28 tiles at a time, never wipes existing images!)
     function appendHomeBatch(count) {
       const list = getFilteredHomeList();
       if (homeRenderedCount >= list.length) {
@@ -685,11 +764,7 @@
       const chunk = list.slice(homeRenderedCount, end);
       document.getElementById("trendingGrid").insertAdjacentHTML("beforeend", chunk.map(g => makeTileHtml(g, false)).join(""));
       homeRenderedCount = end;
-
-      // Prefetch next cloud category when getting close to end of local pool
-      if (list.length - homeRenderedCount < 48) {
-        fetchNextFromQueue();
-      }
+      if (list.length - homeRenderedCount < 48) fetchNextFromQueue();
     }
 
     function appendGamesBatch(count) {
@@ -703,9 +778,7 @@
       const chunk = list.slice(gamesRenderedCount, end);
       document.getElementById("allGamesGrid").insertAdjacentHTML("beforeend", chunk.map(g => makeTileHtml(g, false)).join(""));
       gamesRenderedCount = end;
-      if (list.length - gamesRenderedCount < 40) {
-        fetchNextFromQueue();
-      }
+      if (list.length - gamesRenderedCount < 40) fetchNextFromQueue();
     }
 
     function resetHomeGrid() {
@@ -726,7 +799,6 @@
       document.getElementById("livePill").textContent = allGames.length + "+ LIVE";
       document.getElementById("liveCountTag").textContent = allGames.length + " ready";
 
-      // Build Hero ONCE (never flicker/reload hero images!)
       if (!heroBuilt && allGames.length >= 4) {
         heroBuilt = true;
         const heroList = [...customFeatured, ...allGames.slice(0, 7)].slice(0, 7);
@@ -745,16 +817,13 @@
           </button>`).join("");
       }
 
-      // Build Fresh Drops ONCE
       if (!freshBuilt && (freshGames.length >= 6 || allGames.length >= 20)) {
         freshBuilt = true;
         const list = freshGames.length >= 6 ? freshGames : allGames.slice(7, 23);
         document.getElementById("freshRow").innerHTML = list.slice(0, 14).map(g => makeTileHtml(g, true)).join("");
       }
 
-      if (homeRenderedCount === 0 && allGames.length > 0) {
-        appendHomeBatch(28);
-      }
+      if (homeRenderedCount === 0 && allGames.length > 0) appendHomeBatch(28);
       renderRecents();
     }
 
@@ -839,23 +908,11 @@
 
     function renderChips() {
       const html = CATS.map(c => `<button type="button" class="chip tap ${c.key === activeCat ? 'active' : ''}" data-cat="${esc(c.key)}" data-gmid="${c.gmId}">${esc(c.label)}</button>`).join("");
-      document.getElementById("homeGenreRow").innerHTML = html;
       document.getElementById("catPills").innerHTML = html;
 
-      document.querySelectorAll("[data-cat]").forEach(btn => {
-        btn.onclick = () => {
-          activeCat = btn.dataset.cat;
-          const gmId = btn.dataset.gmid;
-          renderChips();
-          switchTab("Games");
-          if (gmId && gmId !== "0" && window.OmniverseGames && window.OmniverseGames.fetchCatalogBatch) {
-            window.OmniverseGames.fetchCatalogBatch("gm_cat_" + gmId, gmId, 1, "mostplayed");
-          }
-        };
-      });
-
+      const mergedQuick = [...recentSearches.slice(0, 3), ...QUICK_SEARCHES.filter(x => !recentSearches.includes(x))];
       const qEl = document.getElementById("quickSearchChips");
-      qEl.innerHTML = QUICK_SEARCHES.map(q => `<button type="button" class="chip tap" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+      qEl.innerHTML = mergedQuick.map(q => `<button type="button" class="chip tap" data-q="${esc(q)}">${esc(q)}</button>`).join("");
       qEl.querySelectorAll("[data-q]").forEach(b => {
         b.onclick = () => {
           document.getElementById("searchInput").value = b.dataset.q;
@@ -864,28 +921,32 @@
       });
     }
 
-    function filterRelevant(list, query) {
+    // Ultra-fast Instant Search with Smart Synonym Expansion
+    function searchGamesFast(query) {
       const q = query.trim().toLowerCase();
-      if (!q) return list;
+      if (!q) return { items: [], exactCount: 0 };
+      const aliasList = SYNONYMS[q] || [q];
       const words = q.split(/\s+/).filter(Boolean);
-      const scored = [];
-      for (const g of list) {
+      const exact = [];
+      const related = [];
+
+      for (let i = 0; i < allGames.length; i++) {
+        const g = allGames[i];
         const t = g.title.toLowerCase();
-        const c = g.category.toLowerCase();
-        const tg = g.tags || "";
-        const d = g.desc || "";
-        let score = 0;
-        if (t === q) score = 120;
-        else if (t.startsWith(q)) score = 95;
-        else if (t.includes(q)) score = 75;
-        else if (tg.includes(q)) score = 55;
-        else if (c.includes(q)) score = 45;
-        else if (words.every(w => t.includes(w) || tg.includes(w) || c.includes(w))) score = 40;
-        else if (d.includes(q)) score = 20;
-        if (score > 0) scored.push({ g, score });
+        const blob = g.searchBlob || (t + " " + g.category.toLowerCase());
+        if (t === q) exact.push({ g, s: 120 });
+        else if (t.startsWith(q)) exact.push({ g, s: 95 });
+        else if (t.includes(q)) exact.push({ g, s: 75 });
+        else if (blob.includes(q) || (words.length > 1 && words.every(w => blob.includes(w)))) exact.push({ g, s: 55 });
+        else if (aliasList.some(a => blob.includes(a))) related.push({ g, s: 30 });
       }
-      scored.sort((a, b) => b.score - a.score);
-      return scored.map(x => x.g);
+
+      exact.sort((a, b) => b.s - a.s);
+      const out = exact.map(x => x.g);
+      if (out.length < 12 && related.length) {
+        related.slice(0, 24).forEach(x => out.push(x.g));
+      }
+      return { items: out, exactCount: exact.length };
     }
 
     function triggerSearch(q) {
@@ -900,15 +961,21 @@
         return;
       }
 
+      if (currentSearchQuery.length >= 3) {
+        recentSearches = [currentSearchQuery, ...recentSearches.filter(x => x.toLowerCase() !== currentSearchQuery.toLowerCase())].slice(0, 4);
+        localStorage.setItem("omni_searches_v10", JSON.stringify(recentSearches));
+      }
+
       document.getElementById("randomWrap").classList.add("hidden");
       ["Home", "Charts", "Games", "Me"].forEach(t => document.getElementById("view" + t).classList.add("hidden"));
       viewSearch.classList.remove("hidden");
       document.getElementById("searchHeading").textContent = 'Results for "' + currentSearchQuery + '"';
 
-      const matches = filterRelevant(allGames, currentSearchQuery);
-      renderSearchGrid(matches, matches.length + " games found");
+      const res = searchGamesFast(currentSearchQuery);
+      const status = res.exactCount > 0 ? `${res.items.length} games found` : (res.items.length > 0 ? `Similar picks (${res.items.length})` : "No match");
+      renderSearchGrid(res.items, status);
 
-      if (matches.length < 6) fetchNextFromQueue();
+      if (res.exactCount < 4) fetchNextFromQueue();
     }
 
     function renderSearchGrid(list, statusText) {
@@ -917,24 +984,30 @@
       document.getElementById("searchStatus").textContent = statusText;
       if (list.length) {
         empty.classList.add("hidden");
-        grid.innerHTML = list.slice(0, 60).map(g => makeTileHtml(g, false)).join("");
+        grid.innerHTML = list.slice(0, 64).map(g => makeTileHtml(g, false)).join("");
       } else {
         grid.innerHTML = "";
         empty.classList.remove("hidden");
       }
     }
 
+    function finishLoadingUI() {
+      document.getElementById("homeSpin").classList.add("hidden");
+      document.getElementById("gamesSpin").classList.add("hidden");
+      document.getElementById("homeLoaderText").textContent = `All ${allGames.length}+ live games loaded • Tap ↻ for fresh mix`;
+      document.getElementById("gamesLoaderText").textContent = `All ${allGames.length}+ games loaded`;
+    }
+
     function fetchNextFromQueue() {
       if (isFetching) return;
-      if (queueIdx >= NUMERIC_QUEUE.length) {
-        document.getElementById("homeSentinel").classList.add("hidden");
-        document.getElementById("gamesSentinel").classList.add("hidden");
+      if (queueIdx >= FAST_QUEUE.length) {
+        finishLoadingUI();
         return;
       }
-      const job = NUMERIC_QUEUE[queueIdx++];
+      const job = FAST_QUEUE[queueIdx++];
       isFetching = true;
       clearTimeout(fetchUnlockTimer);
-      fetchUnlockTimer = setTimeout(() => { isFetching = false; }, 5000);
+      fetchUnlockTimer = setTimeout(() => { isFetching = false; }, 3500);
 
       if (window.OmniverseGames && window.OmniverseGames.fetchCatalogBatch) {
         window.OmniverseGames.fetchCatalogBatch(job.tag, job.cat, 1, job.pop);
@@ -943,7 +1016,7 @@
       }
     }
 
-    let initialPrefetch = 2; // Light & super fast boot: only 2 batches initially, rest on scroll!
+    let initialPrefetch = 3; // Pre-warm 3 fast categories (~350 games) right at startup!
 
     // Native Callbacks
     window.onOtaUpdateReady = function(ver) {
@@ -966,21 +1039,29 @@
       clearTimeout(fetchUnlockTimer);
       hasLiveNetworkData = true;
       document.getElementById("offlineBanner").classList.add("hidden");
+      let added = 0;
       try {
         const parsed = JSON.parse(rawJson);
         const items = shuffleArr(normalizeGameMonetize(parsed));
-        addGames(items, source);
+        added = addGames(items, source);
         updateCountersAndShelves();
         if (activeTab === "Games") appendGamesBatch(24);
         if (currentSearchQuery) {
-          const m = filterRelevant(allGames, currentSearchQuery);
-          renderSearchGrid(m, m.length + " games found");
+          const res = searchGamesFast(currentSearchQuery);
+          const status = res.exactCount > 0 ? `${res.items.length} games found` : (res.items.length > 0 ? `Similar picks (${res.items.length})` : "No match");
+          renderSearchGrid(res.items, status);
         }
       } catch (e) {}
 
+      // If a batch returned 0 new games, immediately skip to next without stalling!
+      if (added === 0 && queueIdx < FAST_QUEUE.length) {
+        setTimeout(() => fetchNextFromQueue(), 60);
+        return;
+      }
+
       if (initialPrefetch > 0) {
         initialPrefetch--;
-        setTimeout(() => fetchNextFromQueue(), 180);
+        setTimeout(() => fetchNextFromQueue(), 120);
       }
     };
 
@@ -1002,10 +1083,11 @@
       gamesRenderedCount = 0;
       document.getElementById("trendingGrid").innerHTML = "";
       document.getElementById("allGamesGrid").innerHTML = "";
-      document.getElementById("homeSentinel").classList.remove("hidden");
-      document.getElementById("gamesSentinel").classList.remove("hidden");
+      document.getElementById("homeSpin").classList.remove("hidden");
+      document.getElementById("gamesSpin").classList.remove("hidden");
+      document.getElementById("homeLoaderText").textContent = "Loading more games...";
       queueIdx = 0;
-      initialPrefetch = 2;
+      initialPrefetch = 3;
       hasLiveNetworkData = false;
       document.getElementById("offlineBanner").classList.add("hidden");
       document.getElementById("loadingBox").classList.remove("hidden");
@@ -1013,7 +1095,7 @@
       if (window.OmniverseGames) fetchNextFromQueue();
     }
 
-    // Smooth Auto-Infinite Scroll (Scroll Listener + IntersectionObserver)
+    // Smooth Auto-Infinite Scroll
     let scrollTick = false;
     window.addEventListener("scroll", () => {
       if (scrollTick) return;
@@ -1023,7 +1105,7 @@
         const y = window.scrollY;
         document.getElementById("backToTopBtn").classList.toggle("hidden", y < 600);
         if (currentSearchQuery) return;
-        const nearBottom = (window.innerHeight + y) >= (document.body.offsetHeight - 650);
+        const nearBottom = (window.innerHeight + y) >= (document.body.offsetHeight - 700);
         if (nearBottom) {
           if (activeTab === "Home") appendHomeBatch(28);
           else if (activeTab === "Games") appendGamesBatch(28);
@@ -1031,7 +1113,6 @@
       });
     }, { passive: true });
 
-    // Orientation Filter Pills
     document.querySelectorAll("[data-ori]").forEach(btn => {
       btn.onclick = () => {
         activeOri = btn.dataset.ori;
@@ -1040,7 +1121,6 @@
       };
     });
 
-    // Wire UI Events
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
         currentSearchQuery = "";
@@ -1055,6 +1135,7 @@
       const wrap = document.getElementById("searchWrap");
       wrap.classList.toggle("hidden");
       if (!wrap.classList.contains("hidden")) {
+        renderChips();
         document.getElementById("searchInput").focus();
       } else {
         document.getElementById("searchInput").value = "";
@@ -1081,6 +1162,16 @@
       recents = [];
       localStorage.setItem("omni_recents_v6", "[]");
       renderRecents();
+    };
+    document.getElementById("shareAppBtn").onclick = () => {
+      const msg = "Play 1,000+ instant games in 1 tiny app — OMNIVERSE GAMES! No downloads needed.";
+      if (navigator.share) {
+        navigator.share({ title: "OMNIVERSE GAMES", text: msg }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+        document.getElementById("shareAppBtn").textContent = "✅ Link Copied! Paste on WhatsApp";
+        setTimeout(() => { document.getElementById("shareAppBtn").textContent = "🚀 Share Omniverse with Friends"; }, 2200);
+      }
     };
 
     const launchRandom = () => {
