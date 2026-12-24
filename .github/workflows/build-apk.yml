@@ -1,4 +1,4 @@
-name: Build OMNIVERSE PRO v4 APK
+name: Build OMNIVERSE REALME v5 APK
 
 on:
   push:
@@ -26,8 +26,8 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload OMNIVERSE PRO v4 APK
+      - name: Upload OMNIVERSE v5 APK
         uses: actions/upload-artifact@v4
         with:
-          name: OMNIVERSE-PRO-v4-APK
+          name: OMNIVERSE-REALME-v5-APK
           path: app/build/outputs/apk/debug/app-debug.apk

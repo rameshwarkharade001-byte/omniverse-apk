@@ -48,7 +48,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Edge-to-edge notch support
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -123,7 +122,7 @@ class MainActivity : AppCompatActivity() {
                 assistActions.visibility = View.GONE
                 progressBar.visibility = if (isHome) View.GONE else View.VISIBLE
                 setImmersiveFullscreen(!isHome)
-                if (isHome && isLandscape) {
+                if (isHome) {
                     isLandscape = false
                     requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
@@ -187,10 +186,9 @@ class MainActivity : AppCompatActivity() {
         inGame = false
         assistActions.visibility = View.GONE
         setImmersiveFullscreen(false)
-        if (isLandscape) {
-            isLandscape = false
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
+        isLandscape = false
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        // Future Ad Hook: Show Start.io / Unity Interstitial here on every 3rd game exit
         webView.loadUrl(homeUrl)
     }
 
@@ -206,7 +204,7 @@ class MainActivity : AppCompatActivity() {
                     } else {
                         lastBackPress = now
                         assistActions.visibility = View.VISIBLE
-                        Toast.makeText(this@MainActivity, "Press Back again or tap EXIT to leave game", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@MainActivity, "Press Back again or tap EXIT", Toast.LENGTH_SHORT).show()
                     }
                 } else {
                     isEnabled = false
@@ -254,24 +252,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Dual-Engine Unlimited Catalog: GameMonetize + GamePix
         @JavascriptInterface
-        fun fetchCatalogPage(category: String, page: Int, popularity: String) {
+        fun fetchCatalogBatch(source: String, category: String, page: Int, popularity: String) {
             thread {
-                val catEnc = URLEncoder.encode(category, "UTF-8")
-                val popEnc = URLEncoder.encode(popularity, "UTF-8")
-                val gmUrl = "https://gamemonetize.com/rssfeed.php?format=json&category=$catEnc&type=mobile&popularity=$popEnc&company=All&amount=120&page=$page"
-                val gpOffset = (page - 1) * 100
-                val gpUrl = "https://games.gamepix.com/games?sid=1&order=q&limit=100&offset=$gpOffset"
-                val raw = fetchUrlText(gmUrl) ?: fetchUrlText(gpUrl)
+                val urlStr = if (source == "gamepix") {
+                    val offset = (page - 1) * 96
+                    "https://games.gamepix.com/games?sid=1&order=q&limit=96&offset=$offset"
+                } else {
+                    val catEnc = URLEncoder.encode(category, "UTF-8")
+                    val popEnc = URLEncoder.encode(popularity, "UTF-8")
+                    "https://gamemonetize.com/rssfeed.php?format=json&category=$catEnc&type=mobile&popularity=$popEnc&company=All&amount=120&page=$page"
+                }
+                val raw = fetchUrlText(urlStr)
                 if (!raw.isNullOrBlank()) {
                     val safeJs = JSONObject.quote(raw)
-                    val safeCat = JSONObject.quote(category)
+                    val safeSrc = JSONObject.quote(source)
                     runOnUiThread {
-                        webView.evaluateJavascript("window.onNativeCatalogPage && window.onNativeCatalogPage($safeJs, $safeCat, $page);", null)
+                        webView.evaluateJavascript("window.onNativeBatch && window.onNativeBatch($safeJs, $safeSrc, $page);", null)
                     }
                 } else {
                     runOnUiThread {
-                        webView.evaluateJavascript("window.onNativeCatalogError && window.onNativeCatalogError($page);", null)
+                        webView.evaluateJavascript("window.onNativeBatchError && window.onNativeBatchError();", null)
                     }
                 }
             }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OMNIVERSE GAMES PRO</title>
+  <title>OMNIVERSE GAMES</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -27,7 +27,7 @@
     }
     @keyframes sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     .floating-nav {
-      background: rgba(24, 25, 30, 0.95);
+      background: rgba(24, 25, 30, 0.96);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.08);
@@ -43,11 +43,11 @@
 </head>
 <body class="pb-36">
 
-  <!-- Minimal Header -->
+  <!-- Realme Games Style Header -->
   <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md px-4 pt-3 pb-2.5 flex items-center justify-between">
     <div class="flex items-center gap-2">
       <h1 class="text-[22px] font-bold tracking-tight text-white">Omniverse</h1>
-      <span id="totalLoadedPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ff7a1a]/20 text-[#ff8a1f]">LIVE</span>
+      <span id="totalLoadedPill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#ff7a1a]/20 text-[#ff8a1f]">LIVE</span>
     </div>
     <div class="flex items-center gap-2">
       <button id="toggleSearchBtn" type="button" class="w-10 h-10 rounded-full bg-[#1a1b20] flex items-center justify-center text-white tap" aria-label="Search">
@@ -59,15 +59,15 @@
     </div>
   </header>
 
-  <!-- Search Bar -->
+  <!-- Search Input -->
   <div id="searchWrap" class="hidden px-4 pb-3">
-    <input id="searchInput" type="text" placeholder="Search unlimited games (Car, Sniper, Ludo, Bike, Cricket...)"
+    <input id="searchInput" type="text" placeholder="Search unlimited games (Car, Sniper, Ludo, Cricket, Bike...)"
       class="w-full px-4 py-2.5 rounded-2xl bg-[#181920] border border-white/10 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#ff7a1a]" />
   </div>
 
   <main class="px-3.5 space-y-4">
 
-    <!-- Loading Skeleton -->
+    <!-- Initial Skeleton -->
     <div id="loadingBox" class="space-y-4">
       <div class="h-52 rounded-3xl shimmer"></div>
       <div class="surface-card p-4">
@@ -81,12 +81,26 @@
       </div>
     </div>
 
-    <!-- HOME TAB -->
+    <!-- HOME TAB (Realme My Games + Easy Fun Style) -->
     <div id="viewHome" class="hidden space-y-4">
+      <!-- Continue Playing Shelf (shows automatically after playing 1+ game) -->
+      <section id="homeRecentSec" class="hidden surface-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[16px] font-semibold text-white">Continue playing</h2>
+          <button id="seeAllRecentBtn" type="button" class="text-xs font-semibold text-[#ff8a1f]">My Games</button>
+        </div>
+        <div id="homeRecentRow" class="flex gap-3 overflow-x-auto no-scrollbar"></div>
+      </section>
+
+      <!-- Featured Hero Carousel -->
       <section>
         <div id="heroCarousel" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory"></div>
       </section>
 
+      <!-- Quick Genre Chips -->
+      <div id="homeGenreRow" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+
+      <!-- Most Played -->
       <section class="surface-card p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-[17px] font-semibold text-white">Most played</h2>
@@ -97,15 +111,14 @@
         <div id="mostPlayedRow" class="flex gap-3 overflow-x-auto no-scrollbar"></div>
       </section>
 
+      <!-- Trending Today (Auto Infinite Scroll) -->
       <section class="surface-card p-4">
         <div class="flex items-center justify-between mb-3.5">
           <h2 class="text-[17px] font-semibold text-white">Trending today</h2>
           <span id="liveCountTag" class="text-[11px] font-semibold text-gray-400"></span>
         </div>
         <div id="trendingGrid" class="grid grid-cols-4 gap-x-2.5 gap-y-4"></div>
-        <button id="loadMoreHomeBtn" type="button" class="mt-5 w-full py-3 rounded-2xl bg-[#1f2129] hover:bg-[#2a2d38] text-white text-xs font-bold tracking-wide tap">
-          Load More Games (+120)
-        </button>
+        <div id="infiniteSentinel" class="py-5 text-center text-xs text-gray-400">Loading more games...</div>
       </section>
     </div>
 
@@ -113,31 +126,31 @@
     <div id="viewCharts" class="hidden surface-card p-4">
       <div class="flex items-center justify-between mb-3.5">
         <h2 class="text-[18px] font-bold text-white">Top Charts</h2>
-        <span class="text-xs text-gray-400">Most Played Worldwide</span>
+        <span class="text-xs text-gray-400">Live Global Ranks</span>
       </div>
       <div id="chartsList" class="space-y-3"></div>
     </div>
 
-    <!-- GAMES TAB (Unlimited Category Explorer) -->
+    <!-- GAMES TAB -->
     <div id="viewGames" class="hidden space-y-3.5">
       <div id="catPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
       <div class="surface-card p-4">
         <div class="flex items-center justify-between mb-3">
-          <h2 id="catHeading" class="text-[17px] font-semibold text-white">All Games</h2>
+          <h2 id="catHeading" class="text-[17px] font-semibold text-white">All Unlimited Games</h2>
           <span id="catCount" class="text-xs text-gray-400"></span>
         </div>
         <div id="allGamesGrid" class="grid grid-cols-4 gap-x-2.5 gap-y-4"></div>
         <button id="loadMoreGamesBtn" type="button" class="mt-5 w-full py-3 rounded-2xl bg-[#ff7a1a] text-white text-xs font-bold tracking-wide tap">
-          Load Next 120 Games
+          Load More Games (+120)
         </button>
       </div>
     </div>
 
-    <!-- MY GAMES / ME TAB -->
+    <!-- MY GAMES TAB (Realme Games Style Profile) -->
     <div id="viewMe" class="hidden space-y-4">
       <div class="surface-card p-4 flex items-center justify-between">
         <div>
-          <div class="text-base font-bold text-white">My Game Center</div>
+          <div class="text-base font-bold text-white">My Games</div>
           <div id="meStats" class="text-xs text-gray-400 mt-0.5">0 played • 0 favorites</div>
         </div>
         <button id="meRandomBtn" type="button" class="px-4 py-2 rounded-full bg-[#ff7a1a] text-white text-xs font-bold tap">Quick Play</button>
@@ -145,17 +158,17 @@
 
       <div class="surface-card p-4">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-[17px] font-semibold text-white">Continue Playing</h2>
+          <h2 class="text-[17px] font-semibold text-white">Recently Played</h2>
           <button id="clearHistoryBtn" type="button" class="text-[11px] text-gray-400">Clear</button>
         </div>
         <div id="recentGrid" class="grid grid-cols-4 gap-x-2.5 gap-y-4"></div>
-        <p id="recentEmpty" class="hidden text-xs text-gray-400 py-4 text-center">Play any game to build your My Games library.</p>
+        <p id="recentEmpty" class="hidden text-xs text-gray-400 py-4 text-center">Play any game and it will appear here.</p>
       </div>
 
       <div class="surface-card p-4">
-        <h2 class="text-[17px] font-semibold text-white mb-3">Saved Favorites</h2>
+        <h2 class="text-[17px] font-semibold text-white mb-3">Favorites</h2>
         <div id="favGrid" class="grid grid-cols-4 gap-x-2.5 gap-y-4"></div>
-        <p id="favEmpty" class="hidden text-xs text-gray-400 py-4 text-center">Tap ★ in Top Charts to save your favorite games here.</p>
+        <p id="favEmpty" class="hidden text-xs text-gray-400 py-4 text-center">Tap ★ in Charts to bookmark your favorite games.</p>
       </div>
     </div>
   </main>
@@ -168,7 +181,7 @@
     </button>
   </div>
 
-  <!-- Floating Rounded Bottom Nav -->
+  <!-- Floating Bottom Nav -->
   <nav class="fixed bottom-3 left-3 right-3 z-40">
     <div class="max-w-md mx-auto floating-nav rounded-full px-3 py-2 flex items-center justify-around">
       <button type="button" data-tab="Home" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1 text-white">
@@ -191,9 +204,9 @@
   </nav>
 
   <script>
-    const CACHE_KEY = "omniverse_v4_catalog";
-    const USER_KEY = "omniverse_v4_user";
-    const HERO_COLORS = ["#31308b", "#8a7227", "#7c2d12", "#115e59", "#581c87"];
+    const CACHE_KEY = "omniverse_v5_cache";
+    const USER_KEY = "omniverse_v5_user";
+    const HERO_COLORS = ["#31308b", "#8a7227", "#7c2d12", "#115e59", "#581c87", "#1e3a8a"];
     const CAT_LIST = ["All", "Racing", "Action", "Shooting", "Sports", "Puzzle", "Arcade", "Adventure", "Multiplayer", "3D", "Hypercasual", "Clickers"];
 
     let games = [];
@@ -201,15 +214,17 @@
     let activeTab = "Home";
     let activeCat = "All";
     let searchQ = "";
-    let currentPage = 1;
-    let isLoadingMore = false;
-    let user = { recent: [], favs: [] };
+    let gmPage = 1;
+    let gpPage = 1;
+    let loading = false;
+    let user = { recent: [], favs: [], totalPlays: 0 };
 
     function loadUser() {
       try {
         const u = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
         if (Array.isArray(u.recent)) user.recent = u.recent;
         if (Array.isArray(u.favs)) user.favs = u.favs;
+        if (typeof u.totalPlays === "number") user.totalPlays = u.totalPlays;
       } catch (e) {}
     }
     function saveUser() {
@@ -223,19 +238,26 @@
       return (12 + (h % 88)) + "K";
     }
 
-    function normalizeFeed(rawText) {
+    function normalizeFeed(rawText, source) {
       const parsed = JSON.parse(rawText);
       const arr = Array.isArray(parsed) ? parsed : (parsed.data || parsed.items || []);
       return arr.map((g, idx) => {
-        const w = Number(g.width || 800);
-        const h = Number(g.height || 600);
+        const w = Number(g.width || 0);
+        const h = Number(g.height || 0);
+        // Smart Auto-Orientation: Landscape ONLY when explicitly landscape or clearly wider than tall (w > h * 1.08)
+        let isLand = false;
+        if (g.orientation) {
+          isLand = String(g.orientation).toLowerCase() === "landscape";
+        } else if (w > 0 && h > 0) {
+          isLand = w > (h * 1.08);
+        }
         return {
-          id: String(g.id || (g.title + "_" + idx)),
+          id: source + "_" + String(g.id || (g.title + "_" + idx)),
           title: (g.title || "Game").trim(),
           thumb: g.thumb || g.thumbnailUrl || g.banner_image || "",
           url: g.url || "",
           cat: (g.category || "Arcade").trim(),
-          land: g.orientation ? g.orientation === "landscape" : (w > h),
+          land: isLand,
           players: fakePlayers(g.id || idx)
         };
       }).filter(g => g.url && g.thumb);
@@ -254,7 +276,8 @@
     }
 
     function playGame(g) {
-      user.recent = [g.id, ...user.recent.filter(id => id !== g.id)].slice(0, 32);
+      user.recent = [g.id, ...user.recent.filter(id => id !== g.id)].slice(0, 40);
+      user.totalPlays = (user.totalPlays || 0) + 1;
       saveUser();
       if (window.OmniverseGames && window.OmniverseGames.openGame) {
         window.OmniverseGames.openGame(g.title, g.url, !!g.land);
@@ -275,7 +298,10 @@
       div.type = "button";
       div.className = "flex flex-col items-center text-center tap w-full";
       div.innerHTML = `
-        <img src="${g.thumb}" alt="${g.title}" loading="lazy" class="w-full aspect-square game-icon" />
+        <div class="relative w-full">
+          <img src="${g.thumb}" alt="${g.title}" loading="lazy" class="w-full aspect-square game-icon" />
+          <span class="absolute bottom-1 right-1 text-[8px] font-bold px-1.5 py-0.5 rounded bg-black/70 text-gray-200">${g.land ? "WIDE" : "TALL"}</span>
+        </div>
         <div class="mt-1.5 text-[12px] font-medium text-gray-100 leading-tight line-clamp-2 w-full">${g.title}</div>
         <div class="mt-0.5 flex items-center justify-center gap-1 text-[10px] text-gray-400">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
@@ -289,7 +315,7 @@
     function render() {
       if (!games.length) return;
       document.getElementById("loadingBox").classList.add("hidden");
-      document.getElementById("totalLoadedPill").textContent = games.length + "+ GAMES";
+      document.getElementById("totalLoadedPill").textContent = games.length + "+ LIVE";
 
       const q = searchQ.trim().toLowerCase();
       const matched = q ? games.filter(g => g.title.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q)) : games;
@@ -305,6 +331,26 @@
       document.getElementById("randomWrap").classList.toggle("hidden", activeTab !== "Home");
 
       if (activeTab === "Home") {
+        // Continue Playing Shelf
+        const rec = user.recent.map(id => gameMap.get(id)).filter(Boolean);
+        const recSec = document.getElementById("homeRecentSec");
+        const recRow = document.getElementById("homeRecentRow");
+        if (rec.length) {
+          recSec.classList.remove("hidden");
+          recRow.innerHTML = "";
+          rec.slice(0, 10).forEach(g => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "shrink-0 w-[64px] text-center tap";
+            b.innerHTML = `<img src="${g.thumb}" alt="" class="w-[64px] h-[64px] game-icon" /><div class="text-[10px] text-gray-300 truncate mt-1">${g.title}</div>`;
+            b.onclick = () => playGame(g);
+            recRow.appendChild(b);
+          });
+        } else {
+          recSec.classList.add("hidden");
+        }
+
+        // Hero Carousel
         const hero = document.getElementById("heroCarousel");
         hero.innerHTML = "";
         matched.slice(0, 6).forEach((g, idx) => {
@@ -330,6 +376,25 @@
           hero.appendChild(card);
         });
 
+        // Quick Genre Chips on Home
+        const gr = document.getElementById("homeGenreRow");
+        gr.innerHTML = "";
+        CAT_LIST.slice(1, 9).forEach(c => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "shrink-0 px-3.5 py-1.5 rounded-full bg-[#181920] text-gray-200 text-xs font-semibold tap";
+          b.textContent = c;
+          b.onclick = () => {
+            activeCat = c;
+            activeTab = "Games";
+            render();
+            fetchNext("gm", c, 1, "mostplayed");
+            window.scrollTo(0, 0);
+          };
+          gr.appendChild(b);
+        });
+
+        // Most Played
         const mp = document.getElementById("mostPlayedRow");
         mp.innerHTML = "";
         matched.slice(6, 20).forEach(g => {
@@ -341,7 +406,7 @@
           mp.appendChild(b);
         });
 
-        document.getElementById("liveCountTag").textContent = matched.length + " loaded";
+        document.getElementById("liveCountTag").textContent = matched.length + " games";
         const tg = document.getElementById("trendingGrid");
         tg.innerHTML = "";
         matched.slice(20).forEach(g => tg.appendChild(makeGridTile(g)));
@@ -350,7 +415,7 @@
       if (activeTab === "Charts") {
         const list = document.getElementById("chartsList");
         list.innerHTML = "";
-        matched.slice(0, 60).forEach((g, i) => {
+        matched.slice(0, 80).forEach((g, i) => {
           const isFav = user.favs.includes(g.id);
           const row = document.createElement("div");
           row.className = "flex items-center gap-3 p-2 rounded-2xl bg-[#1c1e24]";
@@ -390,7 +455,7 @@
           b.onclick = () => {
             activeCat = c;
             render();
-            requestPage(c, 1, "mostplayed");
+            fetchNext("gm", c, 1, "mostplayed");
           };
           bar.appendChild(b);
         });
@@ -406,7 +471,7 @@
       if (activeTab === "Me") {
         const rec = user.recent.map(id => gameMap.get(id)).filter(Boolean);
         const fav = user.favs.map(id => gameMap.get(id)).filter(Boolean);
-        document.getElementById("meStats").textContent = `${rec.length} played • ${fav.length} favorites`;
+        document.getElementById("meStats").textContent = `${user.totalPlays} plays • ${rec.length} recent • ${fav.length} favorites`;
 
         const rg = document.getElementById("recentGrid");
         rg.innerHTML = "";
@@ -420,84 +485,82 @@
       }
     }
 
-    function requestPage(cat, page, pop) {
-      isLoadingMore = true;
-      const b1 = document.getElementById("loadMoreHomeBtn");
-      const b2 = document.getElementById("loadMoreGamesBtn");
-      if (b1) b1.textContent = "Loading more games...";
-      if (b2) b2.textContent = "Loading more games...";
-
-      if (window.OmniverseGames && window.OmniverseGames.fetchCatalogPage) {
-        window.OmniverseGames.fetchCatalogPage(cat, page, pop);
+    function fetchNext(source, cat, page, pop) {
+      loading = true;
+      const sent = document.getElementById("infiniteSentinel");
+      if (sent) sent.textContent = "Loading more unlimited games...";
+      if (window.OmniverseGames && window.OmniverseGames.fetchCatalogBatch) {
+        window.OmniverseGames.fetchCatalogBatch(source, cat, page, pop);
       } else {
-        fetch(`https://gamemonetize.com/rssfeed.php?format=json&category=${encodeURIComponent(cat)}&type=mobile&popularity=${pop}&company=All&amount=120&page=${page}`)
-          .then(r => r.text())
-          .then(t => window.onNativeCatalogPage(t, cat, page))
-          .catch(() => window.onNativeCatalogError(page));
+        const url = source === "gamepix"
+          ? `https://games.gamepix.com/games?sid=1&order=q&limit=96&offset=${(page - 1) * 96}`
+          : `https://gamemonetize.com/rssfeed.php?format=json&category=${encodeURIComponent(cat)}&type=mobile&popularity=${pop}&company=All&amount=120&page=${page}`;
+        fetch(url).then(r => r.text()).then(t => window.onNativeBatch(t, source, page)).catch(() => window.onNativeBatchError());
       }
     }
 
-    window.onNativeCatalogPage = function(rawJson, cat, page) {
-      isLoadingMore = false;
-      const b1 = document.getElementById("loadMoreHomeBtn");
-      const b2 = document.getElementById("loadMoreGamesBtn");
-      if (b1) b1.textContent = "Load More Games (+120)";
-      if (b2) b2.textContent = "Load Next 120 Games";
-
+    window.onNativeBatch = function(rawJson, source, page) {
+      loading = false;
+      const sent = document.getElementById("infiniteSentinel");
+      if (sent) sent.textContent = "Scroll down for more games";
       try {
-        const list = normalizeFeed(rawJson);
+        const list = normalizeFeed(rawJson, source);
         mergeGames(list);
-        if (page === 1 && cat === "All") {
+        if (page === 1 && source === "gm") {
           try { localStorage.setItem(CACHE_KEY, rawJson); } catch (e) {}
         }
         render();
       } catch (e) {}
     };
 
-    window.onNativeCatalogError = function() {
-      isLoadingMore = false;
-      const b1 = document.getElementById("loadMoreHomeBtn");
-      const b2 = document.getElementById("loadMoreGamesBtn");
-      if (b1) b1.textContent = "Retry Load More";
-      if (b2) b2.textContent = "Retry Load More";
+    window.onNativeBatchError = function() {
+      loading = false;
+      const sent = document.getElementById("infiniteSentinel");
+      if (sent) sent.textContent = "Tap Refresh to load more games";
     };
+
+    function loadMoreUnlimited() {
+      if (loading) return;
+      if (gmPage <= gpPage) {
+        gmPage++;
+        fetchNext("gm", activeTab === "Games" ? activeCat : "All", gmPage, gmPage % 2 === 0 ? "newest" : "mostplayed");
+      } else {
+        gpPage++;
+        fetchNext("gamepix", "All", gpPage, "mostplayed");
+      }
+    }
+
+    // Auto Infinite Scroll Observer
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && activeTab === "Home" && !searchQ && games.length > 0) {
+        loadMoreUnlimited();
+      }
+    }, { rootMargin: "400px" });
 
     function boot() {
       loadUser();
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) {
-          mergeGames(normalizeFeed(cached));
+          mergeGames(normalizeFeed(cached, "gm"));
           if (games.length) render();
         }
       } catch (e) {}
-      requestPage("All", 1, "mostplayed");
-      setTimeout(() => requestPage("All", 2, "newest"), 1400);
+      fetchNext("gm", "All", 1, "mostplayed");
+      setTimeout(() => fetchNext("gamepix", "All", 1, "mostplayed"), 1000);
+      const sent = document.getElementById("infiniteSentinel");
+      if (sent) observer.observe(sent);
     }
 
     document.querySelectorAll(".nav-btn").forEach(b => {
       b.onclick = () => { activeTab = b.getAttribute("data-tab"); render(); window.scrollTo(0, 0); };
     });
     document.getElementById("mostPlayedMore").onclick = () => { activeTab = "Charts"; render(); };
-    document.getElementById("loadMoreHomeBtn").onclick = () => {
-      if (isLoadingMore) return;
-      currentPage++;
-      requestPage("All", currentPage, currentPage % 2 === 0 ? "newest" : "mostplayed");
-    };
-    document.getElementById("loadMoreGamesBtn").onclick = () => {
-      if (isLoadingMore) return;
-      currentPage++;
-      requestPage(activeCat, currentPage, "newest");
-    };
-    document.getElementById("randomPlayBtn").onclick = () => {
-      if (games.length) playGame(games[Math.floor(Math.random() * games.length)]);
-    };
-    document.getElementById("meRandomBtn").onclick = () => {
-      if (games.length) playGame(games[Math.floor(Math.random() * games.length)]);
-    };
-    document.getElementById("clearHistoryBtn").onclick = () => {
-      user.recent = []; saveUser(); render();
-    };
+    document.getElementById("seeAllRecentBtn").onclick = () => { activeTab = "Me"; render(); };
+    document.getElementById("loadMoreGamesBtn").onclick = () => loadMoreUnlimited();
+    document.getElementById("randomPlayBtn").onclick = () => { if (games.length) playGame(games[Math.floor(Math.random() * games.length)]); };
+    document.getElementById("meRandomBtn").onclick = () => { if (games.length) playGame(games[Math.floor(Math.random() * games.length)]); };
+    document.getElementById("clearHistoryBtn").onclick = () => { user.recent = []; saveUser(); render(); };
     document.getElementById("toggleSearchBtn").onclick = () => {
       const w = document.getElementById("searchWrap");
       w.classList.toggle("hidden");
@@ -508,10 +571,7 @@
       if (searchQ && activeTab !== "Games") activeTab = "Games";
       render();
     };
-    document.getElementById("refreshBtn").onclick = () => {
-      currentPage = 1;
-      requestPage("All", 1, "mostplayed");
-    };
+    document.getElementById("refreshBtn").onclick = () => fetchNext("gm", "All", 1, "mostplayed");
 
     boot();
   </script>

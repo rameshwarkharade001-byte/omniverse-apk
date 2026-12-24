@@ -5,14 +5,12 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <!-- Fullscreen Edge-to-Edge WebView -->
     <WebView
         android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#000000" />
 
-    <!-- Thin Top Loading Line -->
     <ProgressBar
         android:id="@+id/progressBar"
         style="?android:attr/progressBarStyleHorizontal"
@@ -23,7 +21,6 @@
         android:progressTint="#FF7A1A"
         android:visibility="gone" />
 
-    <!-- Floating Compact Game Assist Pill (visible ONLY inside games) -->
     <LinearLayout
         android:id="@+id/assistBar"
         android:layout_width="wrap_content"
@@ -92,7 +89,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Fullscreen Video / HTML5 Fullscreen API Container -->
     <FrameLayout
         android:id="@+id/fullscreenContainer"
         android:layout_width="match_parent"
