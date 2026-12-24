@@ -5,91 +5,94 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <LinearLayout
+    <!-- Fullscreen Edge-to-Edge WebView -->
+    <WebView
+        android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:background="#000000" />
+
+    <!-- Thin Top Loading Line -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_gravity="top"
+        android:max="100"
+        android:progressTint="#FF7A1A"
+        android:visibility="gone" />
+
+    <!-- Floating Compact Game Assist Pill (visible ONLY inside games) -->
+    <LinearLayout
+        android:id="@+id/assistBar"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/pill_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnAssistToggle"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:text="☰"
+            android:textColor="#FF7A1A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <LinearLayout
-            android:id="@+id/topBar"
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:background="#0B0C10"
+            android:id="@+id/assistActions"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
             android:visibility="gone">
 
             <TextView
                 android:id="@+id/btnHome"
                 android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:background="#1D1F26"
+                android:layout_height="28dp"
                 android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:text="EXIT"
-                android:textColor="#FF7A1A"
+                android:textColor="#FF5A1F"
                 android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txtAppTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="OMNIVERSE"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnRotate"
                 android:layout_width="wrap_content"
                 android:layout_height="28dp"
-                android:background="#1D1F26"
                 android:gravity="center"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
                 android:text="ROTATE"
                 android:textColor="#00D4FF"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnReload"
-                android:layout_width="32dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="4dp"
+                android:layout_width="30dp"
+                android:layout_height="28dp"
                 android:gravity="center"
                 android:text="↻"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <ProgressBar
-            android:id="@+id/progressBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="3dp"
-            android:max="100"
-            android:progressTint="#FF7A1A"
-            android:visibility="gone" />
-
-        <WebView
-            android:id="@+id/webView"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="#000000" />
     </LinearLayout>
 
+    <!-- Fullscreen Video / HTML5 Fullscreen API Container -->
     <FrameLayout
         android:id="@+id/fullscreenContainer"
         android:layout_width="match_parent"
