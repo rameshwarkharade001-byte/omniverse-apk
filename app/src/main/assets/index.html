@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 6 -->
+<!-- OMNIVERSE_UI_VERSION: 7 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -16,8 +16,6 @@
       --accent: #ff7a1a;
       --accent-2: #ff9436;
       --green: #22c55e;
-      --blue: #3b82f6;
-      --purple: #a855f7;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
     html, body {
@@ -40,7 +38,7 @@
     /* Header */
     .hdr {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.92);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       padding: 12px 16px 10px;
       display: flex; align-items: center; justify-content: space-between;
@@ -60,7 +58,7 @@
       display: flex; align-items: center; justify-content: center; color: #fff;
     }
 
-    /* Banners (OTA / Offline) */
+    /* Banners */
     .top-banner {
       margin: 10px 14px 0; padding: 10px 14px; border-radius: 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -87,22 +85,16 @@
       border-radius: 16px; padding: 4px 12px;
     }
     .search-row:focus-within { border-color: var(--accent); }
-    .search-input {
-      flex: 1; padding: 9px 4px; font-size: 14px; color: #fff;
-    }
+    .search-input { flex: 1; padding: 9px 4px; font-size: 14px; color: #fff; }
     .search-input::placeholder { color: #71717a; }
-    .search-clear { font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 6px; }
-    .search-chips {
-      display: flex; gap: 7px; overflow-x: auto; padding: 10px 0 4px;
-    }
+    .search-clear { font-size: 13px; font-weight: 700; color: var(--muted); padding: 4px 6px; }
+    .search-chips { display: flex; gap: 7px; overflow-x: auto; padding: 10px 0 4px; }
     .chip {
       padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
       background: #171920; color: #d1d5db; border: 1px solid var(--border);
       white-space: nowrap; flex-shrink: 0;
     }
-    .chip.active {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     /* Main Layout */
     .main { padding: 12px 14px 0; display: flex; flex-direction: column; gap: 14px; }
@@ -110,17 +102,13 @@
       background: var(--card); border-radius: 24px; padding: 14px;
       border: 1px solid rgba(255,255,255,0.04);
     }
-    .sec-hdr {
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
-    }
+    .sec-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
     .sec-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
-    .sec-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .sec-sub { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
     .sec-link { font-size: 12px; font-weight: 700; color: var(--accent-2); }
 
     /* Hero Carousel */
-    .hero-row {
-      display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-    }
+    .hero-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
     .hero-item {
       position: relative; width: 84vw; max-width: 340px; height: 186px;
       border-radius: 22px; overflow: hidden; flex-shrink: 0; scroll-snap-align: start;
@@ -156,10 +144,7 @@
     .h-tile { width: 76px; flex-shrink: 0; text-align: center; }
 
     /* 4-Column Grid */
-    .grid-4 {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px 10px;
-    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; }
     .g-tile { display: flex; flex-direction: column; align-items: center; text-align: center; }
     .g-icon-wrap {
       position: relative; width: 100%; aspect-ratio: 1 / 1;
@@ -209,9 +194,7 @@
       border-radius: 999px; background: rgba(255,122,26,0.2); color: var(--accent-2);
       margin-bottom: 4px;
     }
-    .stat-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
-    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .stat-box {
       background: #181b23; border-radius: 16px; padding: 10px 8px; text-align: center;
       border: 1px solid var(--border);
@@ -291,7 +274,7 @@
     <button id="otaApplyBtn" class="banner-btn tap" type="button">Apply Now</button>
   </div>
 
-  <!-- Offline Status Banner -->
+  <!-- Offline Status Banner (ONLY shown when genuinely offline with no live feed) -->
   <div id="offlineBanner" class="top-banner offline-banner hidden">
     <span>No internet connection. Showing saved list.</span>
     <button id="retryNetBtn" class="banner-btn tap" type="button">Retry</button>
@@ -489,9 +472,9 @@
     let seenIds = new Set();
     let activeTab = "Home";
     let activeCat = "All";
-    let gmPage = Math.floor(Math.random() * 5) + 1; // Fresh randomized page on every app open!
-    let gpPage = Math.floor(Math.random() * 4) + 1;
+    let gmPage = Math.floor(Math.random() * 5) + 1;
     let isFetching = false;
+    let hasLiveNetworkData = false;
     let searchTimer = null;
     let currentSearchQuery = "";
     let cloudSearchResults = [];
@@ -499,7 +482,18 @@
     let recents = JSON.parse(localStorage.getItem("omni_recents_v6") || "[]");
     let favs = JSON.parse(localStorage.getItem("omni_favs_v6") || "[]");
 
-    // Daily Streak Tracker
+    // Cleanly decode HTML entities like &amp; -> & before rendering
+    const _decTa = document.createElement("textarea");
+    function decodeHtml(s) {
+      if (!s) return "";
+      _decTa.innerHTML = String(s);
+      return _decTa.value;
+    }
+
+    function esc(s) {
+      return decodeHtml(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
     function updateStreak() {
       const today = new Date().toISOString().slice(0, 10);
       const last = localStorage.getItem("omni_last_day");
@@ -513,10 +507,6 @@
       return streak;
     }
     const userStreak = updateStreak();
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
 
     function shuffleArr(arr) {
       const a = arr.slice();
@@ -534,10 +524,10 @@
         const h = parseInt(g.height, 10) || 600;
         return {
           id: "gm-" + g.id,
-          title: (g.title || "Game").trim(),
+          title: decodeHtml(g.title || "Game").trim(),
           thumb: g.thumb || "",
           url: g.url || "",
-          category: (g.category || "Arcade").trim(),
+          category: decodeHtml(g.category || "Arcade").trim(),
           landscape: w > h * 1.06
         };
       }).filter(g => g.url && g.thumb);
@@ -553,10 +543,10 @@
         const isLand = ori ? ori === "landscape" : (w > h * 1.06);
         return {
           id: "gp-" + g.id,
-          title: (g.title || "Game").trim(),
+          title: decodeHtml(g.title || "Game").trim(),
           thumb: g.thumbnailUrl || g.thumbnailUrl100 || "",
           url: g.url || "",
-          category: (g.category || "Arcade").trim(),
+          category: decodeHtml(g.category || "Arcade").trim(),
           landscape: isLand
         };
       }).filter(g => g.url && g.thumb);
@@ -609,7 +599,7 @@
       return `
         <button type="button" class="${compact ? 'h-tile' : 'g-tile'} tap" data-gid="${esc(g.id)}">
           <div class="g-icon-wrap">
-            <img src="${esc(g.thumb)}" loading="lazy" alt="${esc(g.title)}" />
+            <img src="${esc(g.thumb)}" loading="lazy" alt="${esc(g.title)}" onerror="this.closest('button').remove()" />
             <span class="ori-tag ${oriClass}">${oriLabel}</span>
           </div>
           <div class="g-name">${esc(g.title)}</div>
@@ -631,12 +621,11 @@
       document.getElementById("livePill").textContent = allGames.length + "+ LIVE";
       document.getElementById("liveCountTag").textContent = allGames.length + " loaded";
 
-      // Hero Carousel (Custom featured + randomized top games)
       const heroList = [...customFeatured, ...allGames.slice(0, 8)].slice(0, 8);
       const heroEl = document.getElementById("heroCarousel");
       heroEl.innerHTML = heroList.map((g, i) => `
         <button type="button" class="hero-item tap" data-gid="${esc(g.id)}">
-          <img src="${esc(g.thumb)}" alt="${esc(g.title)}" />
+          <img src="${esc(g.thumb)}" alt="${esc(g.title)}" onerror="this.closest('button').remove()" />
           <div class="hero-grad"></div>
           <span class="hero-badge">${g.badge ? esc(g.badge) : (i === 0 ? "FEATURED" : esc(g.category))}</span>
           <div class="hero-info">
@@ -649,19 +638,16 @@
         </button>`).join("");
       bindGameClicks(heroEl, heroList);
 
-      // Fresh Drops
       const freshList = freshGames.length ? freshGames : allGames.slice(8, 24);
       const freshEl = document.getElementById("freshRow");
       freshEl.innerHTML = freshList.slice(0, 16).map(g => makeTileHtml(g, true)).join("");
       bindGameClicks(freshEl, freshList);
 
-      // Most Played
       const mpList = allGames.slice(4, 20);
       const mpEl = document.getElementById("mostPlayedRow");
       mpEl.innerHTML = mpList.map(g => makeTileHtml(g, true)).join("");
       bindGameClicks(mpEl, mpList);
 
-      // Trending Grid
       const gridEl = document.getElementById("trendingGrid");
       gridEl.innerHTML = allGames.map(g => makeTileHtml(g, false)).join("");
       bindGameClicks(gridEl, allGames);
@@ -690,7 +676,7 @@
         return `
           <div class="chart-row">
             <div class="chart-rank ${idx < 3 ? 'top' : ''}">${idx + 1}</div>
-            <img class="chart-img tap" data-gid="${esc(g.id)}" src="${esc(g.thumb)}" loading="lazy" alt="" />
+            <img class="chart-img tap" data-gid="${esc(g.id)}" src="${esc(g.thumb)}" loading="lazy" alt="" onerror="this.closest('.chart-row').remove()" />
             <div class="chart-mid tap" data-gid="${esc(g.id)}">
               <div class="chart-title">${esc(g.title)}</div>
               <div class="chart-cat">${esc(g.category)} • ${g.landscape ? "Wide" : "Tall"}</div>
@@ -764,7 +750,7 @@
       document.querySelectorAll(".nav-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
-      document.getElementById("randomWrap").classList.toggle("hidden", tab !== "Home");
+      document.getElementById("randomWrap").classList.toggle("hidden", tab !== "Home" || !!currentSearchQuery);
       if (tab === "Charts") renderCharts();
       if (tab === "Games") renderGamesTab();
       if (tab === "Me") renderMe();
@@ -798,7 +784,27 @@
       });
     }
 
-    // Live Cloud + Local Search
+    // Strict + Smart Search Matching
+    function filterRelevant(list, query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return list;
+      const words = q.split(/\s+/).filter(Boolean);
+      const scored = [];
+      for (const g of list) {
+        const t = g.title.toLowerCase();
+        const c = g.category.toLowerCase();
+        let score = 0;
+        if (t === q) score = 100;
+        else if (t.startsWith(q)) score = 80;
+        else if (t.includes(q)) score = 60;
+        else if (words.every(w => t.includes(w) || c.includes(w))) score = 45;
+        else if (c.includes(q)) score = 30;
+        if (score > 0) scored.push({ g, score });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.map(x => x.g);
+    }
+
     function triggerSearch(q) {
       currentSearchQuery = q.trim();
       const clearBtn = document.getElementById("clearSearchBtn");
@@ -811,20 +817,20 @@
         return;
       }
 
+      document.getElementById("randomWrap").classList.add("hidden");
       ["Home", "Charts", "Games", "Me"].forEach(t => document.getElementById("view" + t).classList.add("hidden"));
       viewSearch.classList.remove("hidden");
       document.getElementById("searchHeading").textContent = 'Results for "' + currentSearchQuery + '"';
 
-      const ql = currentSearchQuery.toLowerCase();
-      const localMatches = allGames.filter(g => g.title.toLowerCase().includes(ql) || g.category.toLowerCase().includes(ql));
-      renderSearchGrid(localMatches, "Searching 25,000+ cloud games...");
+      const localMatches = filterRelevant(allGames, currentSearchQuery);
+      renderSearchGrid(localMatches, "Searching cloud...");
 
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
         if (window.OmniverseGames && window.OmniverseGames.searchCloudGames) {
           window.OmniverseGames.searchCloudGames(currentSearchQuery);
         }
-      }, 320);
+      }, 300);
     }
 
     function renderSearchGrid(list, statusText) {
@@ -852,19 +858,22 @@
         const data = JSON.parse(rawJson);
         if (data && Array.isArray(data.featured)) {
           customFeatured = data.featured.filter(g => g.url && g.thumb);
-          addGames(customFeatured, false);
-          if (allGames.length) renderHome();
+          if (customFeatured.length) {
+            addGames(customFeatured, false);
+            renderHome();
+          }
         }
       } catch (e) {}
     };
 
     window.onNativeBatch = function(rawJson, source, page) {
       isFetching = false;
+      hasLiveNetworkData = true;
       document.getElementById("offlineBanner").classList.add("hidden");
       try {
         const parsed = JSON.parse(rawJson);
         let items = source === "gamepix" ? normalizeGamePix(parsed) : normalizeGameMonetize(parsed);
-        items = shuffleArr(items); // Fresh order every time!
+        items = shuffleArr(items);
         addGames(items, source === "gamemonetize_new");
         renderHome();
         if (activeTab === "Games") renderGamesTab();
@@ -877,8 +886,11 @@
 
     window.onNativeBatchError = function() {
       isFetching = false;
-      document.getElementById("offlineBanner").classList.remove("hidden");
-      if (allGames.length === 0) {
+      // NEVER show false offline banner if live games already loaded!
+      if (!hasLiveNetworkData && !navigator.onLine) {
+        document.getElementById("offlineBanner").classList.remove("hidden");
+      } else if (!hasLiveNetworkData && allGames.length === 0) {
+        document.getElementById("offlineBanner").classList.remove("hidden");
         try {
           const cached = JSON.parse(localStorage.getItem("omni_cache_v6") || "[]");
           if (cached.length) {
@@ -887,7 +899,9 @@
           }
         } catch (e) {}
       }
-      document.getElementById("infiniteSentinel").textContent = "Offline • Connect internet to load more";
+      if (!hasLiveNetworkData) {
+        document.getElementById("infiniteSentinel").textContent = "Offline • Connect internet to load more";
+      }
     };
 
     window.onNativeSearchResult = function(query, rawJson) {
@@ -895,12 +909,14 @@
       try {
         const parsed = JSON.parse(rawJson);
         cloudSearchResults = normalizeGameMonetize(parsed);
-        const ql = currentSearchQuery.toLowerCase();
-        const localMatches = allGames.filter(g => g.title.toLowerCase().includes(ql) || g.category.toLowerCase().includes(ql));
         const mergedMap = new Map();
-        [...cloudSearchResults, ...localMatches].forEach(g => mergedMap.set(g.id, g));
-        const merged = Array.from(mergedMap.values());
-        renderSearchGrid(merged, merged.length + " cloud games found");
+        [...cloudSearchResults, ...allGames].forEach(g => mergedMap.set(g.id, g));
+        const relevant = filterRelevant(Array.from(mergedMap.values()), currentSearchQuery);
+        if (relevant.length > 0) {
+          renderSearchGrid(relevant, relevant.length + " matching games");
+        } else {
+          renderSearchGrid([], 'No exact match for "' + currentSearchQuery + '"');
+        }
       } catch (e) {
         document.getElementById("searchStatus").textContent = "Search complete";
       }
@@ -908,7 +924,8 @@
 
     window.onNativeSearchError = function(query) {
       if (query.trim().toLowerCase() !== currentSearchQuery.toLowerCase()) return;
-      document.getElementById("searchStatus").textContent = "Offline (local results only)";
+      const localMatches = filterRelevant(allGames, currentSearchQuery);
+      renderSearchGrid(localMatches, localMatches.length + " saved matches");
     };
 
     function fetchNextBatch() {
@@ -916,8 +933,8 @@
       isFetching = true;
       document.getElementById("infiniteSentinel").textContent = "Loading fresh games...";
       if (window.OmniverseGames && window.OmniverseGames.fetchCatalogBatch) {
+        // Primary ultra-reliable feed (no false GamePix errors!)
         window.OmniverseGames.fetchCatalogBatch("gamemonetize", "All", gmPage++, "mostplayed");
-        window.OmniverseGames.fetchCatalogBatch("gamepix", "All", gpPage++, "mostplayed");
       } else {
         isFetching = false;
       }
@@ -927,8 +944,9 @@
       allGames = [];
       freshGames = [];
       seenIds = new Set();
-      gmPage = Math.floor(Math.random() * 12) + 1;
-      gpPage = Math.floor(Math.random() * 8) + 1;
+      hasLiveNetworkData = false;
+      gmPage = Math.floor(Math.random() * 14) + 1;
+      document.getElementById("offlineBanner").classList.add("hidden");
       document.getElementById("loadingBox").classList.remove("hidden");
       document.getElementById("viewHome").classList.add("hidden");
       if (window.OmniverseGames) {
@@ -941,6 +959,9 @@
     // Wire UI Events
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.onclick = () => {
+        currentSearchQuery = "";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("searchWrap").classList.add("hidden");
         document.getElementById("viewSearch").classList.add("hidden");
         switchTab(btn.dataset.tab);
       };
@@ -987,7 +1008,13 @@
     document.getElementById("randomPlayBtn").onclick = launchRandom;
     document.getElementById("meRandomBtn").onclick = launchRandom;
 
-    // Infinite Scroll Observer
+    window.addEventListener("offline", () => {
+      document.getElementById("offlineBanner").classList.remove("hidden");
+    });
+    window.addEventListener("online", () => {
+      document.getElementById("offlineBanner").classList.add("hidden");
+    });
+
     const obs = new IntersectionObserver(entries => {
       if (entries[0].isIntersecting && activeTab === "Home" && !currentSearchQuery) {
         fetchNextBatch();
@@ -999,7 +1026,6 @@
     renderChips();
     switchTab("Home");
 
-    // Instant cached preview while live fresh games load
     try {
       const cached = JSON.parse(localStorage.getItem("omni_cache_v6") || "[]");
       if (cached.length) {
