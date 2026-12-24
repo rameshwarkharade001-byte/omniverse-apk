@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 10 -->
+<!-- OMNIVERSE_UI_VERSION: 11 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1164,13 +1164,11 @@
       renderRecents();
     };
     document.getElementById("shareAppBtn").onclick = () => {
-      const msg = "Play 1,000+ instant games in 1 tiny app — OMNIVERSE GAMES! No downloads needed.";
-      if (navigator.share) {
+      const msg = "Play 1,000+ instant games in 1 tiny 5 MB app — OMNIVERSE GAMES! No extra downloads needed. Try it now!";
+      if (window.OmniverseGames && window.OmniverseGames.shareApp) {
+        window.OmniverseGames.shareApp(msg);
+      } else if (navigator.share) {
         navigator.share({ title: "OMNIVERSE GAMES", text: msg }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(msg).catch(() => {});
-        document.getElementById("shareAppBtn").textContent = "✅ Link Copied! Paste on WhatsApp";
-        setTimeout(() => { document.getElementById("shareAppBtn").textContent = "🚀 Share Omniverse with Friends"; }, 2200);
       }
     };
 

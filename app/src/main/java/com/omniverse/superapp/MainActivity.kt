@@ -4,14 +4,18 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.WindowManager
 import android.webkit.*
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -21,6 +25,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.startapp.sdk.ads.nativead.NativeAdDetails
+import com.startapp.sdk.ads.nativead.NativeAdPreferences
+import com.startapp.sdk.ads.nativead.StartAppNativeAd
+import com.startapp.sdk.adsbase.Ad
+import com.startapp.sdk.adsbase.StartAppAd
+import com.startapp.sdk.adsbase.StartAppSDK
+import com.startapp.sdk.adsbase.adlisteners.AdEventListener
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -36,12 +47,49 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var fullscreenContainer: FrameLayout
 
+    // Native Sponsored Games Ad Card Views
+    private lateinit var sponsoredAdCard: LinearLayout
+    private lateinit var sponsoredIcon: ImageView
+    private lateinit var sponsoredTitle: TextView
+    private lateinit var sponsoredDesc: TextView
+    private lateinit var sponsoredCta: TextView
+
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var isLandscape = false
     private var inGame = false
     private var lastBackPress = 0L
-    private var gamesPlayedSession = 0
+
+    // Smart Anti-Spam Monetization State
+    private var videoInterstitial: StartAppAd? = null
+    private var nativeAd: StartAppNativeAd? = null
+    private var sponsoredAdsList: List<NativeAdDetails> = emptyList()
+    private var currentSponsoredIdx = 0
+    private var appStartTimeMs = 0L
+    private var lastInterstitialMs = 0L
+    private var gamesExitedCount = 0
+    private var browseSeconds = 0
+
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val browseTicker = object : Runnable {
+        override fun run() {
+            if (!inGame) {
+                browseSeconds += 5
+                // If user scrolls/browses for 75s without launching a game, show 1 clean Video/Interstitial ad (120s cooldown)
+                val now = System.currentTimeMillis()
+                if (browseSeconds >= 75 && (now - appStartTimeMs) >= 45_000L && (now - lastInterstitialMs) >= 120_000L) {
+                    browseSeconds = 0
+                    showSmartVideoInterstitial()
+                }
+                // Rotate sponsored native game every 25s for fresh impressions
+                if (sponsoredAdsList.size > 1 && browseSeconds % 25 == 0) {
+                    currentSponsoredIdx = (currentSponsoredIdx + 1) % sponsoredAdsList.size
+                    bindSponsoredAd(sponsoredAdsList[currentSponsoredIdx])
+                }
+            }
+            uiHandler.postDelayed(this, 5000L)
+        }
+    }
 
     private val bundledHomeUrl = "file:///android_asset/index.html"
     private val otaUiUrl = "https://raw.githubusercontent.com/rameshwarkharade001-byte/omniverse-apk/main/ota/ui.html"
@@ -54,6 +102,14 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        appStartTimeMs = System.currentTimeMillis()
+
+        // Initialize Start.io Monetization SDK (App ID: 211284057)
+        try {
+            StartAppSDK.init(this, "211284057", false)
+            StartAppAd.disableSplash()
+        } catch (_: Exception) {}
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes.layoutInDisplayCutoutMode =
@@ -68,12 +124,110 @@ class MainActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         fullscreenContainer = findViewById(R.id.fullscreenContainer)
 
+        sponsoredAdCard = findViewById(R.id.sponsoredAdCard)
+        sponsoredIcon = findViewById(R.id.sponsoredIcon)
+        sponsoredTitle = findViewById(R.id.sponsoredTitle)
+        sponsoredDesc = findViewById(R.id.sponsoredDesc)
+        sponsoredCta = findViewById(R.id.sponsoredCta)
+
         setupWebView()
         setupAssistBar()
         setupBackHandler()
+        setupStartIoAds()
 
         loadHomePage()
         checkOtaUpdateInBackground()
+        uiHandler.postDelayed(browseTicker, 5000L)
+    }
+
+    override fun onDestroy() {
+        uiHandler.removeCallbacks(browseTicker)
+        super.onDestroy()
+    }
+
+    private fun setupStartIoAds() {
+        try {
+            videoInterstitial = StartAppAd(this)
+            preloadVideoInterstitial()
+            loadSponsoredNativeAds()
+        } catch (_: Exception) {}
+    }
+
+    private fun preloadVideoInterstitial() {
+        try {
+            videoInterstitial?.loadAd(StartAppAd.AdMode.VIDEO, object : AdEventListener {
+                override fun onReceiveAd(ad: Ad) {}
+                override fun onFailedToReceiveAd(ad: Ad?) {
+                    // Fallback to standard closeable fullscreen interstitial if no video available
+                    try { videoInterstitial?.loadAd(StartAppAd.AdMode.AUTOMATIC) } catch (_: Exception) {}
+                }
+            })
+        } catch (_: Exception) {}
+    }
+
+    private fun showSmartVideoInterstitial() {
+        try {
+            val now = System.currentTimeMillis()
+            if ((now - appStartTimeMs) < 45_000L) return
+            if ((now - lastInterstitialMs) < 60_000L) return
+            val ad = videoInterstitial ?: return
+            if (ad.isReady) {
+                lastInterstitialMs = now
+                ad.showAd()
+                preloadVideoInterstitial()
+            } else {
+                preloadVideoInterstitial()
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun loadSponsoredNativeAds() {
+        try {
+            val nAd = StartAppNativeAd(this)
+            nativeAd = nAd
+            val prefs = NativeAdPreferences()
+                .setAdsNumber(5)
+                .setAutoBitmapDownload(false)
+                .setPrimaryImageSize(2)
+            nAd.loadAd(prefs, object : AdEventListener {
+                override fun onReceiveAd(ad: Ad) {
+                    val list = nAd.nativeAds
+                    if (!list.isNullOrEmpty()) {
+                        sponsoredAdsList = list
+                        currentSponsoredIdx = 0
+                        runOnUiThread {
+                            if (!inGame) bindSponsoredAd(sponsoredAdsList[0])
+                        }
+                    }
+                }
+                override fun onFailedToReceiveAd(ad: Ad?) {}
+            })
+        } catch (_: Exception) {}
+    }
+
+    private fun bindSponsoredAd(ad: NativeAdDetails) {
+        try {
+            sponsoredTitle.text = ad.title ?: "Featured Game"
+            val ratingTxt = if (ad.rating > 0f) "★ ${String.format("%.1f", ad.rating)} • " else ""
+            sponsoredDesc.text = "${ratingTxt}${ad.description ?: "Sponsored Game"}"
+            sponsoredCta.text = if (!ad.callToAction.isNullOrBlank()) ad.callToAction.uppercase() else "INSTALL"
+            sponsoredAdCard.visibility = if (inGame) View.GONE else View.VISIBLE
+
+            // Register native view with Start.io for real Impression (eCPM) + Install (CPI) tracking
+            ad.registerViewForInteraction(sponsoredAdCard)
+
+            val imgUrl = ad.imageUrl
+            if (!imgUrl.isNullOrBlank()) {
+                thread {
+                    try {
+                        val bmp = BitmapFactory.decodeStream(URL(imgUrl).openStream())
+                        if (bmp != null) {
+                            runOnUiThread { sponsoredIcon.setImageBitmap(bmp) }
+                        }
+                    } catch (_: Exception) {}
+                }
+            }
+        } catch (_: Exception) {}
     }
 
     private fun extractUiVersion(html: String): Int {
@@ -127,9 +281,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 }
-            } catch (_: Exception) {
-                // Offline or unreachable: silently stay on local cache/bundled UI
-            }
+            } catch (_: Exception) {}
         }
     }
 
@@ -187,6 +339,7 @@ class MainActivity : AppCompatActivity() {
                 assistBar.visibility = if (isHome) View.GONE else View.VISIBLE
                 assistActions.visibility = View.GONE
                 progressBar.visibility = if (isHome) View.GONE else View.VISIBLE
+                sponsoredAdCard.visibility = if (isHome && sponsoredAdsList.isNotEmpty()) View.VISIBLE else View.GONE
                 setImmersiveFullscreen(!isHome)
                 if (isHome) {
                     isLandscape = false
@@ -261,22 +414,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showInterstitialIfReady() {
-        gamesPlayedSession++
-        // Ad SDK Hook: Plug Start.io / Unity Ads interstitial here on every 3rd game exit
-        if (gamesPlayedSession % 3 == 0) {
-            // StartAppAd.showAd(this)
-        }
-    }
-
     private fun goHome() {
         inGame = false
+        browseSeconds = 0
         assistActions.visibility = View.GONE
         setImmersiveFullscreen(false)
         isLandscape = false
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        showInterstitialIfReady()
         loadHomePage()
+
+        gamesExitedCount++
+        if (gamesExitedCount % 2 == 0) {
+            uiHandler.postDelayed({ showSmartVideoInterstitial() }, 350L)
+        }
     }
 
     private fun setupBackHandler() {
@@ -327,6 +477,8 @@ class MainActivity : AppCompatActivity() {
         fun openGame(name: String, url: String, landscape: Boolean) {
             runOnUiThread {
                 inGame = true
+                browseSeconds = 0
+                sponsoredAdCard.visibility = View.GONE
                 setImmersiveFullscreen(true)
                 if (landscape) {
                     isLandscape = true
@@ -336,6 +488,22 @@ class MainActivity : AppCompatActivity() {
                     requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
                 webView.loadUrl(url)
+            }
+        }
+
+        @JavascriptInterface
+        fun shareApp(text: String) {
+            runOnUiThread {
+                try {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "OMNIVERSE GAMES")
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(shareIntent, "Share OMNIVERSE GAMES"))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Unable to open share menu", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
@@ -360,7 +528,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Dual-Engine Unlimited Catalog: GameMonetize + GamePix
         @JavascriptInterface
         fun fetchCatalogBatch(source: String, category: String, page: Int, popularity: String) {
             thread {
@@ -387,7 +554,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Live Cloud Search across 25,000+ GameMonetize + GamePix games
         @JavascriptInterface
         fun searchCloudGames(query: String) {
             thread {
