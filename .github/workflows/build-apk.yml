@@ -23,31 +23,11 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Decode Release Keystore (if configured)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/omniverse-release.jks
-
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
-
-      - name: Build Signed Release APK (Store Ready)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
-        env:
-          RELEASE_STORE_FILE: omniverse-release.jks
-          RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
 
       - name: Upload OMNIVERSE v11 ADS APK
         uses: actions/upload-artifact@v4
         with:
           name: OMNIVERSE-PRO-v11-ADS-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload Store-Ready Signed Release APK
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: OMNIVERSE-STORE-RELEASE-APK
-          path: app/build/outputs/apk/release/app-release.apk

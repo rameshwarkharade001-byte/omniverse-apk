@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -47,7 +46,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var fullscreenContainer: FrameLayout
 
-    // Native Sponsored Games Ad Card Views
     private lateinit var sponsoredAdCard: LinearLayout
     private lateinit var sponsoredIcon: ImageView
     private lateinit var sponsoredTitle: TextView
@@ -62,6 +60,7 @@ class MainActivity : AppCompatActivity() {
 
     // Smart Anti-Spam Monetization State
     private var videoInterstitial: StartAppAd? = null
+    private var interstitialReady = false
     private var nativeAd: StartAppNativeAd? = null
     private var sponsoredAdsList: List<NativeAdDetails> = emptyList()
     private var currentSponsoredIdx = 0
@@ -75,13 +74,11 @@ class MainActivity : AppCompatActivity() {
         override fun run() {
             if (!inGame) {
                 browseSeconds += 5
-                // If user scrolls/browses for 75s without launching a game, show 1 clean Video/Interstitial ad (120s cooldown)
                 val now = System.currentTimeMillis()
                 if (browseSeconds >= 75 && (now - appStartTimeMs) >= 45_000L && (now - lastInterstitialMs) >= 120_000L) {
                     browseSeconds = 0
                     showSmartVideoInterstitial()
                 }
-                // Rotate sponsored native game every 25s for fresh impressions
                 if (sponsoredAdsList.size > 1 && browseSeconds % 25 == 0) {
                     currentSponsoredIdx = (currentSponsoredIdx + 1) % sponsoredAdsList.size
                     bindSponsoredAd(sponsoredAdsList[currentSponsoredIdx])
@@ -105,10 +102,14 @@ class MainActivity : AppCompatActivity() {
 
         appStartTimeMs = System.currentTimeMillis()
 
-        // Initialize Start.io Monetization SDK (App ID: 211284057)
+        // Initialize Start.io 5.x SDK (App ID: 211284057)
         try {
-            StartAppSDK.init(this, "211284057", false)
-            StartAppAd.disableSplash()
+            StartAppSDK.initParams(applicationContext, "211284057")
+                .setReturnAdsEnabled(false)
+                .setCallback {
+                    runOnUiThread { setupStartIoAds() }
+                }
+                .init()
         } catch (_: Exception) {}
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -133,7 +134,6 @@ class MainActivity : AppCompatActivity() {
         setupWebView()
         setupAssistBar()
         setupBackHandler()
-        setupStartIoAds()
 
         loadHomePage()
         checkOtaUpdateInBackground()
@@ -147,7 +147,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupStartIoAds() {
         try {
-            videoInterstitial = StartAppAd(this)
             preloadVideoInterstitial()
             loadSponsoredNativeAds()
         } catch (_: Exception) {}
@@ -155,11 +154,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun preloadVideoInterstitial() {
         try {
-            videoInterstitial?.loadAd(StartAppAd.AdMode.VIDEO, object : AdEventListener {
-                override fun onReceiveAd(ad: Ad) {}
+            interstitialReady = false
+            val adObj = StartAppAd(this)
+            videoInterstitial = adObj
+            adObj.loadAd(StartAppAd.AdMode.VIDEO, object : AdEventListener {
+                override fun onReceiveAd(ad: Ad) {
+                    interstitialReady = true
+                }
                 override fun onFailedToReceiveAd(ad: Ad?) {
-                    // Fallback to standard closeable fullscreen interstitial if no video available
-                    try { videoInterstitial?.loadAd(StartAppAd.AdMode.AUTOMATIC) } catch (_: Exception) {}
+                    // Fallback to standard closeable fullscreen interstitial
+                    try {
+                        adObj.loadAd(StartAppAd.AdMode.AUTOMATIC, object : AdEventListener {
+                            override fun onReceiveAd(a: Ad) { interstitialReady = true }
+                            override fun onFailedToReceiveAd(a: Ad?) { interstitialReady = false }
+                        })
+                    } catch (_: Exception) {}
                 }
             })
         } catch (_: Exception) {}
@@ -171,7 +180,8 @@ class MainActivity : AppCompatActivity() {
             if ((now - appStartTimeMs) < 45_000L) return
             if ((now - lastInterstitialMs) < 60_000L) return
             val ad = videoInterstitial ?: return
-            if (ad.isReady) {
+            if (interstitialReady) {
+                interstitialReady = false
                 lastInterstitialMs = now
                 ad.showAd()
                 preloadVideoInterstitial()
@@ -183,13 +193,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadSponsoredNativeAds() {
         try {
-            val nAd = StartAppNativeAd(this)
+            val prefs = NativeAdPreferences().apply {
+                setAdsNumber(5)
+                setAutoBitmapDownload(true)
+            }
+            val nAd = StartAppNativeAd(applicationContext)
             nativeAd = nAd
-            val prefs = NativeAdPreferences()
-                .setAdsNumber(5)
-                .setAutoBitmapDownload(false)
-                .setPrimaryImageSize(2)
-            nAd.loadAd(prefs, object : AdEventListener {
+            nAd.setPreferences(prefs)
+            nAd.loadAd(object : AdEventListener {
                 override fun onReceiveAd(ad: Ad) {
                     val list = nAd.nativeAds
                     if (!list.isNullOrEmpty()) {
@@ -210,23 +221,14 @@ class MainActivity : AppCompatActivity() {
             sponsoredTitle.text = ad.title ?: "Featured Game"
             val ratingTxt = if (ad.rating > 0f) "★ ${String.format("%.1f", ad.rating)} • " else ""
             sponsoredDesc.text = "${ratingTxt}${ad.description ?: "Sponsored Game"}"
-            sponsoredCta.text = if (!ad.callToAction.isNullOrBlank()) ad.callToAction.uppercase() else "INSTALL"
-            sponsoredAdCard.visibility = if (inGame) View.GONE else View.VISIBLE
-
-            // Register native view with Start.io for real Impression (eCPM) + Install (CPI) tracking
-            ad.registerViewForInteraction(sponsoredAdCard)
-
-            val imgUrl = ad.imageUrl
-            if (!imgUrl.isNullOrBlank()) {
-                thread {
-                    try {
-                        val bmp = BitmapFactory.decodeStream(URL(imgUrl).openStream())
-                        if (bmp != null) {
-                            runOnUiThread { sponsoredIcon.setImageBitmap(bmp) }
-                        }
-                    } catch (_: Exception) {}
-                }
+            val cta = ad.callToAction
+            sponsoredCta.text = if (!cta.isNullOrBlank()) cta.uppercase() else "INSTALL"
+            val bmp = ad.imageBitmap
+            if (bmp != null) {
+                sponsoredIcon.setImageBitmap(bmp)
             }
+            sponsoredAdCard.visibility = if (inGame) View.GONE else View.VISIBLE
+            ad.registerViewForInteraction(sponsoredAdCard)
         } catch (_: Exception) {}
     }
 
