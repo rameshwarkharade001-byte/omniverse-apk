@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 12 -->
+<!-- OMNIVERSE_UI_VERSION: 13 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -54,6 +54,30 @@
       width: 38px; height: 38px; border-radius: 50%;
       background: #181a20; border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+
+
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, #ff9436 0%, #ff5500 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(255, 106, 19, 0.45);
+    }
+    .brand-sub { font-size: 9px; font-weight: 800; letter-spacing: 1.2px; color: #ff9436; text-transform: uppercase; margin-top: -1px; }
+    .ps-list { display: flex; flex-direction: column; gap: 10px; }
+    .ps-row {
+      display: flex; align-items: center; gap: 11px;
+      padding: 7px 8px; border-radius: 16px; background: #181b23;
+    }
+    .ps-img { width: 50px; height: 50px; border-radius: 13px; object-fit: cover; background: #232632; flex-shrink: 0; }
+    .ps-mid { flex: 1; min-width: 0; }
+    .ps-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ps-meta { font-size: 11px; color: #9ca3af; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+    .ps-star { color: #facc15; font-weight: 700; }
+    .ps-play {
+      padding: 6px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(255, 122, 26, 0.16); color: #ff9436; border: 1px solid rgba(255, 122, 26, 0.35);
+      flex-shrink: 0;
     }
 
     /* Banners */
@@ -308,7 +332,13 @@
   <!-- Header -->
   <header class="hdr">
     <div class="hdr-left">
-      <div class="brand">Omniverse</div>
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+      </div>
+      <div>
+        <div class="brand" style="line-height:1.05;">Omniverse</div>
+        <div class="brand-sub">INSTANT GAMES</div>
+      </div>
       <span id="livePill" class="live-pill hidden"></span>
     </div>
     <div class="hdr-actions">
@@ -402,6 +432,15 @@
           <span class="sec-sub">New Releases</span>
         </div>
         <div id="freshRow" class="h-row no-sb"></div>
+      </section>
+
+      <!-- Play Store Style Suggested For You -->
+      <section id="suggestedSec" class="card hidden">
+        <div class="sec-hdr">
+          <div class="sec-title">⭐ Suggested for you</div>
+          <span class="sec-sub">Top Rated</span>
+        </div>
+        <div id="suggestedList" class="ps-list"></div>
       </section>
 
       <!-- Unlimited Auto-Scroll Explore Grid -->
@@ -821,6 +860,25 @@
         freshBuilt = true;
         const list = freshGames.length >= 6 ? freshGames : allGames.slice(7, 23);
         document.getElementById("freshRow").innerHTML = list.slice(0, 14).map(g => makeTileHtml(g, true)).join("");
+
+        const sug = allGames.slice(12, 16);
+        if (sug.length >= 3) {
+          document.getElementById("suggestedSec").classList.remove("hidden");
+          const ratings = ["4.8", "4.7", "4.9", "4.6"];
+          document.getElementById("suggestedList").innerHTML = sug.map((g, idx) => `
+            <div class="ps-row">
+              <img class="ps-img tap" data-gid="${esc(g.id)}" src="${esc(g.thumb)}" loading="lazy" decoding="async" alt="" onerror="this.closest('.ps-row').remove()" />
+              <div class="ps-mid tap" data-gid="${esc(g.id)}">
+                <div class="ps-title">${esc(g.title)}</div>
+                <div class="ps-meta">
+                  <span class="ps-star">★ ${ratings[idx % ratings.length]}</span>
+                  <span>• ${esc(g.category)}</span>
+                  <span>• Instant</span>
+                </div>
+              </div>
+              <button type="button" class="ps-play tap" data-gid="${esc(g.id)}">PLAY</button>
+            </div>`).join("");
+        }
       }
 
       if (homeRenderedCount === 0 && allGames.length > 0) appendHomeBatch(28);
