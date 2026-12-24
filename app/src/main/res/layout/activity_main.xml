@@ -3,19 +3,18 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#06070B">
+    android:background="#000000">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Slim Gaming Control Bar (visible only while playing an online game) -->
         <LinearLayout
             android:id="@+id/topBar"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:background="#0D1018"
+            android:layout_height="42dp"
+            android:background="#0B0C10"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="8dp"
@@ -25,36 +24,26 @@
             <TextView
                 android:id="@+id/btnHome"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:background="#1F2433"
+                android:layout_height="30dp"
+                android:background="#1D1F26"
                 android:gravity="center"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:text="GAMES"
-                android:textColor="#FF5A1F"
+                android:text="EXIT"
+                android:textColor="#FF7A1A"
                 android:textSize="11sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btnBack"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="4dp"
-                android:gravity="center"
-                android:text="◀"
-                android:textColor="#E5E7EB"
-                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/txtAppTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="OMNIVERSE GAMES"
+                android:text="OMNIVERSE"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -62,8 +51,8 @@
             <TextView
                 android:id="@+id/btnRotate"
                 android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:background="#1F2433"
+                android:layout_height="28dp"
+                android:background="#1D1F26"
                 android:gravity="center"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
@@ -75,7 +64,7 @@
             <TextView
                 android:id="@+id/btnReload"
                 android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_height="30dp"
                 android:layout_marginStart="4dp"
                 android:gravity="center"
                 android:text="↻"
@@ -90,7 +79,7 @@
             android:layout_width="match_parent"
             android:layout_height="3dp"
             android:max="100"
-            android:progressTint="#FF5A1F"
+            android:progressTint="#FF7A1A"
             android:visibility="gone" />
 
         <WebView
@@ -98,7 +87,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="#06070B" />
+            android:background="#000000" />
     </LinearLayout>
 
     <FrameLayout

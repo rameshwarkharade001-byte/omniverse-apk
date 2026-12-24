@@ -15,6 +15,10 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
@@ -51,7 +55,7 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
-        webView.setBackgroundColor(Color.parseColor("#06070B"))
+        webView.setBackgroundColor(Color.BLACK)
         val s = webView.settings
         s.javaScriptEnabled = true
         s.domStorageEnabled = true
@@ -128,9 +132,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupTopBar() {
         findViewById<TextView>(R.id.btnHome).setOnClickListener { goHome() }
-        findViewById<TextView>(R.id.btnBack).setOnClickListener {
-            if (webView.canGoBack()) webView.goBack() else goHome()
-        }
         findViewById<TextView>(R.id.btnReload).setOnClickListener { webView.reload() }
         findViewById<TextView>(R.id.btnRotate).setOnClickListener {
             isLandscape = !isLandscape
@@ -156,13 +157,27 @@ class MainActivity : AppCompatActivity() {
                 if (customView != null) {
                     webView.webChromeClient?.onHideCustomView()
                 } else if (webView.url?.startsWith("file:///android_asset") == false) {
-                    if (webView.canGoBack()) webView.goBack() else goHome()
+                    goHome()
                 } else {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
                 }
             }
         })
+    }
+
+    private fun fetchUrlText(urlStr: String): String? {
+        return try {
+            val conn = URL(urlStr).openConnection() as HttpURLConnection
+            conn.connectTimeout = 9000
+            conn.readTimeout = 9000
+            conn.setRequestProperty("User-Agent", mobileUA)
+            if (conn.responseCode == 200) {
+                conn.inputStream.bufferedReader().use { it.readText() }
+            } else null
+        } catch (e: Exception) {
+            null
+        }
     }
 
     inner class GameBridge {
@@ -175,6 +190,25 @@ class MainActivity : AppCompatActivity() {
                     requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 }
                 webView.loadUrl(url)
+            }
+        }
+
+        @JavascriptInterface
+        fun fetchLiveCatalog() {
+            thread {
+                val feed1 = "https://gamemonetize.com/rssfeed.php?format=json&category=All&type=mobile&popularity=mostplayed&company=All&amount=120"
+                val feed2 = "https://games.gamepix.com/games?sid=1&order=q&limit=100&offset=0"
+                val raw = fetchUrlText(feed1) ?: fetchUrlText(feed2)
+                if (!raw.isNullOrBlank()) {
+                    val safeJs = JSONObject.quote(raw)
+                    runOnUiThread {
+                        webView.evaluateJavascript("window.onNativeCatalog && window.onNativeCatalog($safeJs);", null)
+                    }
+                } else {
+                    runOnUiThread {
+                        webView.evaluateJavascript("window.onNativeCatalogError && window.onNativeCatalogError();", null)
+                    }
+                }
             }
         }
     }
