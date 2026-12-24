@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 11 -->
+<!-- OMNIVERSE_UI_VERSION: 12 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -309,7 +309,7 @@
   <header class="hdr">
     <div class="hdr-left">
       <div class="brand">Omniverse</div>
-      <span id="livePill" class="live-pill">PRO</span>
+      <span id="livePill" class="live-pill hidden"></span>
     </div>
     <div class="hdr-actions">
       <button id="toggleSearchBtn" class="icon-btn tap" type="button" aria-label="Search">
@@ -796,8 +796,8 @@
 
     function updateCountersAndShelves() {
       document.getElementById("loadingBox").classList.add("hidden");
-      document.getElementById("livePill").textContent = allGames.length + "+ LIVE";
-      document.getElementById("liveCountTag").textContent = allGames.length + " ready";
+      // livePill hidden for clean header
+      document.getElementById("liveCountTag").textContent = "";
 
       if (!heroBuilt && allGames.length >= 4) {
         heroBuilt = true;
