@@ -22,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -40,9 +41,15 @@ class MainActivity : AppCompatActivity() {
     private var isLandscape = false
     private var inGame = false
     private var lastBackPress = 0L
+    private var gamesPlayedSession = 0
 
-    private val homeUrl = "file:///android_asset/index.html"
+    private val bundledHomeUrl = "file:///android_asset/index.html"
+    private val otaUiUrl = "https://raw.githubusercontent.com/rameshwarkharade001-byte/omniverse-apk/main/ota/ui.html"
+    private val customGamesUrl = "https://raw.githubusercontent.com/rameshwarkharade001-byte/omniverse-apk/main/custom-games.json"
     private val mobileUA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+
+    private val otaFile: File
+        get() = File(filesDir, "ota_ui.html")
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,7 +72,65 @@ class MainActivity : AppCompatActivity() {
         setupAssistBar()
         setupBackHandler()
 
-        webView.loadUrl(homeUrl)
+        loadHomePage()
+        checkOtaUpdateInBackground()
+    }
+
+    private fun extractUiVersion(html: String): Int {
+        val m = Regex("OMNIVERSE_UI_VERSION:\\s*(\\d+)").find(html)
+        return m?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+    }
+
+    private fun getActiveHomeUrl(): String {
+        return try {
+            val bundledHtml = assets.open("index.html").bufferedReader().use { it.readText() }
+            val bundledVer = extractUiVersion(bundledHtml)
+            if (otaFile.exists() && otaFile.length() > 3000) {
+                val cachedHtml = otaFile.readText()
+                val cachedVer = extractUiVersion(cachedHtml)
+                if (cachedVer >= bundledVer && cachedHtml.contains("<!DOCTYPE html>", ignoreCase = true)) {
+                    return otaFile.toURI().toString()
+                }
+            }
+            bundledHomeUrl
+        } catch (e: Exception) {
+            bundledHomeUrl
+        }
+    }
+
+    private fun loadHomePage() {
+        webView.loadUrl(getActiveHomeUrl())
+    }
+
+    private fun checkOtaUpdateInBackground() {
+        thread {
+            try {
+                val remoteHtml = fetchUrlText("$otaUiUrl?t=${System.currentTimeMillis()}") ?: return@thread
+                if (!remoteHtml.contains("<!DOCTYPE html>", ignoreCase = true)) return@thread
+                val remoteVer = extractUiVersion(remoteHtml)
+                if (remoteVer <= 0) return@thread
+
+                val bundledVer = try {
+                    extractUiVersion(assets.open("index.html").bufferedReader().use { it.readText() })
+                } catch (e: Exception) { 0 }
+
+                val currentCachedVer = if (otaFile.exists()) {
+                    try { extractUiVersion(otaFile.readText()) } catch (e: Exception) { 0 }
+                } else 0
+
+                val activeVer = maxOf(bundledVer, currentCachedVer)
+                if (remoteVer > activeVer) {
+                    otaFile.writeText(remoteHtml)
+                    runOnUiThread {
+                        if (!inGame) {
+                            webView.evaluateJavascript("window.onOtaUpdateReady && window.onOtaUpdateReady($remoteVer);", null)
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // Offline or unreachable: silently stay on local cache/bundled UI
+            }
+        }
     }
 
     private fun setImmersiveFullscreen(enabled: Boolean) {
@@ -93,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         s.useWideViewPort = true
         s.loadWithOverviewMode = true
         s.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        s.cacheMode = WebSettings.LOAD_DEFAULT
         s.userAgentString = mobileUA
 
         val cm = CookieManager.getInstance()
@@ -116,7 +182,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                val isHome = url == null || url.startsWith("file:///android_asset")
+                val isHome = url == null || url.startsWith("file://")
                 inGame = !isHome
                 assistBar.visibility = if (isHome) View.GONE else View.VISIBLE
                 assistActions.visibility = View.GONE
@@ -131,6 +197,19 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 progressBar.visibility = View.GONE
                 CookieManager.getInstance().flush()
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                if (request?.isForMainFrame == true && inGame) {
+                    runOnUiThread {
+                        Toast.makeText(this@MainActivity, "No internet! Returning to Home.", Toast.LENGTH_SHORT).show()
+                        goHome()
+                    }
+                }
             }
         }
 
@@ -182,14 +261,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showInterstitialIfReady() {
+        gamesPlayedSession++
+        // Ad SDK Hook: Plug Start.io / Unity Ads interstitial here on every 3rd game exit
+        if (gamesPlayedSession % 3 == 0) {
+            // StartAppAd.showAd(this)
+        }
+    }
+
     private fun goHome() {
         inGame = false
         assistActions.visibility = View.GONE
         setImmersiveFullscreen(false)
         isLandscape = false
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        // Future Ad Hook: Show Start.io / Unity Interstitial here on every 3rd game exit
-        webView.loadUrl(homeUrl)
+        showInterstitialIfReady()
+        loadHomePage()
     }
 
     private fun setupBackHandler() {
@@ -224,8 +311,8 @@ class MainActivity : AppCompatActivity() {
     private fun fetchUrlText(urlStr: String): String? {
         return try {
             val conn = URL(urlStr).openConnection() as HttpURLConnection
-            conn.connectTimeout = 10000
-            conn.readTimeout = 10000
+            conn.connectTimeout = 9000
+            conn.readTimeout = 9000
             conn.setRequestProperty("User-Agent", mobileUA)
             if (conn.responseCode == 200) {
                 conn.inputStream.bufferedReader().use { it.readText() }
@@ -252,6 +339,27 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        @JavascriptInterface
+        fun applyOtaUpdate() {
+            runOnUiThread {
+                loadHomePage()
+                Toast.makeText(this@MainActivity, "OMNIVERSE Updated!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        @JavascriptInterface
+        fun fetchCustomGames() {
+            thread {
+                val raw = fetchUrlText("$customGamesUrl?t=${System.currentTimeMillis()}")
+                if (!raw.isNullOrBlank()) {
+                    val safeJs = JSONObject.quote(raw)
+                    runOnUiThread {
+                        webView.evaluateJavascript("window.onCustomGames && window.onCustomGames($safeJs);", null)
+                    }
+                }
+            }
+        }
+
         // Dual-Engine Unlimited Catalog: GameMonetize + GamePix
         @JavascriptInterface
         fun fetchCatalogBatch(source: String, category: String, page: Int, popularity: String) {
@@ -274,6 +382,27 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     runOnUiThread {
                         webView.evaluateJavascript("window.onNativeBatchError && window.onNativeBatchError();", null)
+                    }
+                }
+            }
+        }
+
+        // Live Cloud Search across 25,000+ GameMonetize + GamePix games
+        @JavascriptInterface
+        fun searchCloudGames(query: String) {
+            thread {
+                val qEnc = URLEncoder.encode(query.trim(), "UTF-8")
+                val gmUrl = "https://gamemonetize.com/rssfeed.php?format=json&category=All&type=mobile&popularity=mostplayed&company=All&amount=80&name=$qEnc"
+                val raw = fetchUrlText(gmUrl)
+                val safeQ = JSONObject.quote(query)
+                if (!raw.isNullOrBlank()) {
+                    val safeJs = JSONObject.quote(raw)
+                    runOnUiThread {
+                        webView.evaluateJavascript("window.onNativeSearchResult && window.onNativeSearchResult($safeQ, $safeJs);", null)
+                    }
+                } else {
+                    runOnUiThread {
+                        webView.evaluateJavascript("window.onNativeSearchError && window.onNativeSearchError($safeQ);", null)
                     }
                 }
             }

@@ -1,0 +1,17 @@
+{
+  "banner": {
+    "title": "OMNIVERSE PRO",
+    "subtitle": "25,000+ Cloud Games • Auto-Updated Live"
+  },
+  "featured": [
+    {
+      "id": "custom-stock-car-hero",
+      "title": "Stock Car Hero",
+      "thumb": "https://img.gamemonetize.com/721727/512x384.jpg",
+      "url": "https://html5.gamemonetize.co/k21727/",
+      "category": "Racing",
+      "landscape": true,
+      "badge": "HOT"
+    }
+  ]
+}
