@@ -614,7 +614,7 @@ class MainActivity : AppCompatActivity() {
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bgColor }
         canvas.drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()), 26f, 26f, bgPaint)
 
-        val parts = title.trim().split(Regex("\s+")).filter { it.isNotEmpty() }
+        val parts = title.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val initials = when {
             parts.size >= 2 -> "${parts[0][0]}${parts[1][0]}".uppercase()
             parts.isNotEmpty() -> parts[0].take(2).uppercase()
@@ -670,9 +670,9 @@ class MainActivity : AppCompatActivity() {
                     val html = pageConn.inputStream.bufferedReader().use { it.readText() }
                     pageConn.disconnect()
 
-                    val match = Regex("property=["']og:image["'][^>]*content=["']([^"']+)["']")
+                    val match = Regex("""property=["']og:image["'][^>]*content=["']([^"']+)["']""")
                         .find(html)
-                        ?: Regex("content=["'](https://play-lh\.googleusercontent\.com/[^"']+)["']")
+                        ?: Regex("""content=["'](https://play-lh\.googleusercontent\.com/[^"']+)["']""")
                             .find(html)
                     var iconUrl = match?.groupValues?.getOrNull(1) ?: return@execute
                     if (!iconUrl.contains("=s")) {
@@ -741,7 +741,7 @@ class MainActivity : AppCompatActivity() {
 
         icon.clipToOutline = true
         icon.setImageResource(R.drawable.omniverse_logo)
-        title.text = "Search "$query" on Play Store"
+        title.text = "Search '$query' on Play Store"
         meta.text = "Find & install any official Android game instantly"
         btn.text = "Search"
 
