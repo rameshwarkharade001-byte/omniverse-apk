@@ -434,6 +434,59 @@
     }
     main, .page { padding-bottom: 148px !important; }
     .nav-btn.active { color: #ff9436 !important; }
+  
+    /* v18 Final Obsidian Glassmorphism Theme */
+    body {
+      background:
+        radial-gradient(circle at 12% 4%, rgba(255, 115, 0, 0.16) 0%, rgba(255, 115, 0, 0) 42%),
+        radial-gradient(circle at 88% 28%, rgba(64, 110, 255, 0.12) 0%, rgba(64, 110, 255, 0) 44%),
+        radial-gradient(circle at 50% 92%, rgba(255, 90, 0, 0.12) 0%, rgba(0, 0, 0, 0) 46%),
+        #040508 !important;
+      background-attachment: fixed !important;
+    }
+    .hdr {
+      background: rgba(12, 14, 22, 0.72) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+      backdrop-filter: blur(16px) saturate(140%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    }
+    .card, .profile-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+      border-radius: 24px !important;
+    }
+    .cat-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+    }
+    .ps-row {
+      background: rgba(255, 255, 255, 0.055) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    }
+    .chip, .mini-chip {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    .nav-dock {
+      background: rgba(14, 17, 26, 0.76) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+      backdrop-filter: blur(18px) saturate(150%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+    }
+    .random-btn {
+      background: linear-gradient(135deg, rgba(255, 148, 54, 0.92) 0%, rgba(255, 85, 0, 0.92) 100%) !important;
+      border: 1px solid rgba(255, 210, 150, 0.45) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 28px rgba(255, 102, 0, 0.5) !important;
+    }
   </style>
 
 
@@ -548,7 +601,7 @@
         <button type="button" class="cat-card tap" data-cat="Action" data-gmid="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Action</button>
         <button type="button" class="cat-card tap" data-cat="Shooting" data-gmid="8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>Sniper</button>
         <button type="button" class="cat-card tap" data-cat="Sports" data-gmid="9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Sports</button>
-        <button type="button" class="cat-card tap" data-cat="Puzzle" data-gmid="7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Puzzle</button>
+        <button type="button" class="cat-card tap" data-cat="3D" data-gmid="10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg>3D Games</button>
         <button type="button" class="cat-card tap" data-cat="Multiplayer" data-gmid="6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>2 Player</button>
       </section>
 
@@ -826,16 +879,16 @@
       }).filter(g => {
         if (!g.url || !g.thumb) return false;
         const b = g.searchBlob;
-        const spam = ["coloring","dress up","makeover","princess","makeup","nail","hair salon","cooking","jigsaw","solitaire","mahjong","baby hazel","word search","crossword","spot the difference","fashion"];
+        const spam = ["coloring","dress up","makeover","princess","makeup","nail","hair salon","cooking","jigsaw","solitaire","mahjong","baby hazel","word search","crossword","spot the difference","fashion","barbie","wedding"];
         return !spam.some(w => b.includes(w));
       }).sort((a, b) => {
         const boost = (x) => {
           let sc = 0;
           const t = x.searchBlob;
-          if (t.includes("3d") || t.includes("webgl") || t.includes("unity")) sc += 40;
-          if (t.includes("racing") || t.includes("drift") || t.includes("car") || t.includes("moto") || t.includes("bike") || t.includes("formula")) sc += 25;
-          if (t.includes("sniper") || t.includes("fps") || t.includes("shooter") || t.includes("gun") || t.includes("gta") || t.includes("zombie") || t.includes("commando")) sc += 25;
-          if (t.includes("simulator") || t.includes("stunt") || t.includes("offroad") || t.includes("parkour") || t.includes("obby")) sc += 18;
+          if (t.includes("3d") || t.includes("webgl") || t.includes("unity")) sc += 45;
+          if (t.includes("racing") || t.includes("drift") || t.includes("car") || t.includes("moto") || t.includes("bike") || t.includes("formula")) sc += 28;
+          if (t.includes("sniper") || t.includes("fps") || t.includes("shooter") || t.includes("gun") || t.includes("gta") || t.includes("zombie") || t.includes("commando")) sc += 28;
+          if (t.includes("simulator") || t.includes("stunt") || t.includes("offroad") || t.includes("parkour") || t.includes("obby")) sc += 20;
           if (x.landscape) sc += 10;
           return sc;
         };
