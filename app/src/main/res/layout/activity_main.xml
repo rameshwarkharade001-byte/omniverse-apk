@@ -373,12 +373,12 @@
         android:background="#000000"
         android:visibility="gone" />
 
-    <!-- Premium Native Splash Screen Animation Overlay -->
+    <!-- AAA Console Boot Splash Animation Overlay -->
     <FrameLayout
         android:id="@+id/splashOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#050507"
+        android:background="#030305"
         android:clickable="true"
         android:focusable="true">
 
@@ -390,21 +390,29 @@
             android:orientation="vertical">
 
             <FrameLayout
-                android:layout_width="210dp"
-                android:layout_height="210dp">
+                android:layout_width="250dp"
+                android:layout_height="250dp">
+
+                <View
+                    android:id="@+id/splashRingOuter"
+                    android:layout_width="175dp"
+                    android:layout_height="175dp"
+                    android:layout_gravity="center"
+                    android:alpha="0"
+                    android:background="@drawable/splash_ring_stroke" />
 
                 <View
                     android:id="@+id/splashGlowRing"
-                    android:layout_width="210dp"
-                    android:layout_height="210dp"
+                    android:layout_width="235dp"
+                    android:layout_height="235dp"
                     android:layout_gravity="center"
                     android:alpha="0"
                     android:background="@drawable/splash_glow" />
 
                 <ImageView
                     android:id="@+id/splashLogo"
-                    android:layout_width="132dp"
-                    android:layout_height="132dp"
+                    android:layout_width="146dp"
+                    android:layout_height="146dp"
                     android:layout_gravity="center"
                     android:alpha="0"
                     android:src="@drawable/omniverse_logo"
@@ -415,22 +423,30 @@
                 android:id="@+id/splashTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:alpha="0"
-                android:letterSpacing="0.16"
-                android:text="OMNIVERSE GAMES"
+                android:letterSpacing="0.22"
+                android:text="OMNIVERSE"
                 android:textColor="#FFFFFF"
-                android:textSize="21sp"
+                android:textSize="25sp"
                 android:textStyle="bold" />
+
+            <View
+                android:id="@+id/splashAccentLine"
+                android:layout_width="130dp"
+                android:layout_height="2.5dp"
+                android:layout_marginTop="10dp"
+                android:alpha="0"
+                android:background="@drawable/splash_accent_line" />
 
             <TextView
                 android:id="@+id/splashSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="10dp"
                 android:alpha="0"
-                android:letterSpacing="0.22"
-                android:text="INSTANT CLOUD PLAY"
+                android:letterSpacing="0.26"
+                android:text="INSTANT CLOUD GAMING"
                 android:textColor="#FF9436"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -438,9 +454,9 @@
             <ProgressBar
                 android:id="@+id/splashBar"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="120dp"
+                android:layout_width="136dp"
                 android:layout_height="3dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="26dp"
                 android:indeterminate="true"
                 android:indeterminateTint="#FF7A00" />
         </LinearLayout>

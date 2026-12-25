@@ -2,7 +2,10 @@ package com.omniverse.superapp
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
+import android.media.MediaPlayer
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -86,7 +89,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var getGamesSearchInput: EditText
     private lateinit var btnClearGetSearch: TextView
     private lateinit var splashOverlay: FrameLayout
+    private lateinit var splashRingOuter: View
     private lateinit var splashGlowRing: View
+    private lateinit var splashAccentLine: View
     private lateinit var splashLogo: ImageView
     private lateinit var splashTitle: TextView
     private lateinit var splashSubtitle: TextView
@@ -275,7 +280,9 @@ class MainActivity : AppCompatActivity() {
         btnClearGetSearch = findViewById(R.id.btnClearGetSearch)
 
         splashOverlay = findViewById(R.id.splashOverlay)
+        splashRingOuter = findViewById(R.id.splashRingOuter)
         splashGlowRing = findViewById(R.id.splashGlowRing)
+        splashAccentLine = findViewById(R.id.splashAccentLine)
         splashLogo = findViewById(R.id.splashLogo)
         splashTitle = findViewById(R.id.splashTitle)
         splashSubtitle = findViewById(R.id.splashSubtitle)
@@ -520,39 +527,98 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {}
     }
 
+    private fun playStartupChime() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            if (am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+            val mp = MediaPlayer.create(this, R.raw.omniverse_startup) ?: return
+            mp.setVolume(0.55f, 0.55f)
+            mp.setOnCompletionListener { player ->
+                try { player.release() } catch (_: Exception) {}
+            }
+            mp.setOnErrorListener { player, _, _ ->
+                try { player.release() } catch (_: Exception) {}
+                true
+            }
+            mp.start()
+        } catch (_: Exception) {}
+    }
+
     private fun playSplashAnimation() {
         try {
-            splashLogo.scaleX = 0.65f
-            splashLogo.scaleY = 0.65f
+            playStartupChime()
+
+            splashLogo.scaleX = 0.42f
+            splashLogo.scaleY = 0.42f
+            splashLogo.rotation = -14f
             splashLogo.alpha = 0f
-            splashGlowRing.scaleX = 0.55f
-            splashGlowRing.scaleY = 0.55f
+
+            splashGlowRing.scaleX = 0.45f
+            splashGlowRing.scaleY = 0.45f
             splashGlowRing.alpha = 0f
-            splashTitle.translationY = 26f
+
+            splashRingOuter.scaleX = 0.55f
+            splashRingOuter.scaleY = 0.55f
+            splashRingOuter.alpha = 0.9f
+
+            splashTitle.translationY = 30f
             splashTitle.alpha = 0f
-            splashSubtitle.translationY = 18f
+
+            splashAccentLine.scaleX = 0f
+            splashAccentLine.alpha = 0f
+
+            splashSubtitle.translationY = 20f
             splashSubtitle.alpha = 0f
 
+            // 1. 3D spring entrance of glowing orange gamepad logo
             splashLogo.animate()
                 .alpha(1f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .setDuration(550L)
-                .setInterpolator(OvershootInterpolator(1.25f))
+                .scaleX(1.05f)
+                .scaleY(1.05f)
+                .rotation(0f)
+                .setDuration(620L)
+                .setInterpolator(OvershootInterpolator(1.35f))
+                .withEndAction {
+                    splashLogo.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(300L)
+                        .start()
+                }
                 .start()
 
+            // 2. Pulsing orange neon halo glow
             splashGlowRing.animate()
                 .alpha(1f)
-                .scaleX(1.08f)
-                .scaleY(1.08f)
-                .setDuration(700L)
+                .scaleX(1.12f)
+                .scaleY(1.12f)
+                .setDuration(750L)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
 
+            // 3. Expanding outer shockwave ring
+            splashRingOuter.animate()
+                .scaleX(1.6f)
+                .scaleY(1.6f)
+                .alpha(0f)
+                .setStartDelay(120L)
+                .setDuration(920L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+
+            // 4. Staggered cinematic brand text + expanding orange accent beam
             splashTitle.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(180L)
+                .setStartDelay(220L)
+                .setDuration(440L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+
+            splashAccentLine.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .setStartDelay(340L)
                 .setDuration(420L)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
@@ -560,22 +626,23 @@ class MainActivity : AppCompatActivity() {
             splashSubtitle.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(280L)
+                .setStartDelay(420L)
                 .setDuration(420L)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
 
+            // 5. Smooth cinematic zoom-fade exit
             uiHandler.postDelayed({
                 if (!isFinishing && splashOverlay.visibility == View.VISIBLE) {
                     splashOverlay.animate()
                         .alpha(0f)
-                        .scaleX(1.04f)
-                        .scaleY(1.04f)
-                        .setDuration(320L)
+                        .scaleX(1.06f)
+                        .scaleY(1.06f)
+                        .setDuration(360L)
                         .withEndAction { splashOverlay.visibility = View.GONE }
                         .start()
                 }
-            }, 1350L)
+            }, 1650L)
         } catch (_: Exception) {
             splashOverlay.visibility = View.GONE
         }
