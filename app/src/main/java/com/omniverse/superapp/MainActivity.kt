@@ -51,6 +51,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sponsoredTitle: TextView
     private lateinit var sponsoredDesc: TextView
     private lateinit var sponsoredCta: TextView
+    private lateinit var startAppBanner: View
+    private var adsStarted = false
 
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
@@ -82,6 +84,8 @@ class MainActivity : AppCompatActivity() {
                 if (sponsoredAdsList.size > 1 && browseSeconds % 25 == 0) {
                     currentSponsoredIdx = (currentSponsoredIdx + 1) % sponsoredAdsList.size
                     bindSponsoredAd(sponsoredAdsList[currentSponsoredIdx])
+                } else if (sponsoredAdsList.isEmpty() && browseSeconds % 30 == 0) {
+                    loadSponsoredNativeAds()
                 }
             }
             uiHandler.postDelayed(this, 5000L)
@@ -102,16 +106,6 @@ class MainActivity : AppCompatActivity() {
 
         appStartTimeMs = System.currentTimeMillis()
 
-        // Initialize Start.io 5.x SDK (App ID: 211284057)
-        try {
-            StartAppSDK.initParams(applicationContext, "211284057")
-                .setReturnAdsEnabled(false)
-                .setCallback {
-                    runOnUiThread { setupStartIoAds() }
-                }
-                .init()
-        } catch (_: Exception) {}
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -130,6 +124,18 @@ class MainActivity : AppCompatActivity() {
         sponsoredTitle = findViewById(R.id.sponsoredTitle)
         sponsoredDesc = findViewById(R.id.sponsoredDesc)
         sponsoredCta = findViewById(R.id.sponsoredCta)
+        startAppBanner = findViewById(R.id.startAppBanner)
+
+        // Initialize Start.io 5.x SDK AFTER views are bound (App ID: 211284057)
+        try {
+            StartAppSDK.initParams(applicationContext, "211284057")
+                .setReturnAdsEnabled(false)
+                .setCallback {
+                    runOnUiThread { startAdsOnce() }
+                }
+                .init()
+        } catch (_: Exception) {}
+        uiHandler.postDelayed({ startAdsOnce() }, 2000L)
 
         setupWebView()
         setupAssistBar()
@@ -145,8 +151,28 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private fun startAdsOnce() {
+        if (adsStarted) return
+        adsStarted = true
+        setupStartIoAds()
+    }
+
+    private fun updateBottomAdVisibility() {
+        if (inGame) {
+            sponsoredAdCard.visibility = View.GONE
+            startAppBanner.visibility = View.GONE
+        } else if (sponsoredAdsList.isNotEmpty()) {
+            sponsoredAdCard.visibility = View.VISIBLE
+            startAppBanner.visibility = View.GONE
+        } else {
+            sponsoredAdCard.visibility = View.GONE
+            startAppBanner.visibility = View.VISIBLE
+        }
+    }
+
     private fun setupStartIoAds() {
         try {
+            updateBottomAdVisibility()
             preloadVideoInterstitial()
             loadSponsoredNativeAds()
         } catch (_: Exception) {}
@@ -227,7 +253,7 @@ class MainActivity : AppCompatActivity() {
             if (bmp != null) {
                 sponsoredIcon.setImageBitmap(bmp)
             }
-            sponsoredAdCard.visibility = if (inGame) View.GONE else View.VISIBLE
+            updateBottomAdVisibility()
             ad.registerViewForInteraction(sponsoredAdCard)
         } catch (_: Exception) {}
     }
@@ -341,7 +367,7 @@ class MainActivity : AppCompatActivity() {
                 assistBar.visibility = if (isHome) View.GONE else View.VISIBLE
                 assistActions.visibility = View.GONE
                 progressBar.visibility = if (isHome) View.GONE else View.VISIBLE
-                sponsoredAdCard.visibility = if (isHome && sponsoredAdsList.isNotEmpty()) View.VISIBLE else View.GONE
+                updateBottomAdVisibility()
                 setImmersiveFullscreen(!isHome)
                 if (isHome) {
                     isLandscape = false
@@ -480,7 +506,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 inGame = true
                 browseSeconds = 0
-                sponsoredAdCard.visibility = View.GONE
+                updateBottomAdVisibility()
                 setImmersiveFullscreen(true)
                 if (landscape) {
                     isLandscape = true
