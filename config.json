@@ -1,0 +1,10 @@
+{
+  "version": 14,
+  "shareUrl": "https://rameshwar291010f9.itch.io/omniverse-games-instant-play",
+  "shareText": "Play 1,000+ instant games in 1 tiny 5 MB app — OMNIVERSE GAMES! No extra downloads needed. Try it now:",
+  "interstitialWarmupSec": 30,
+  "interstitialCooldownSec": 75,
+  "browseAdSec": 75,
+  "exitAdEvery": 2,
+  "noticeText": ""
+}

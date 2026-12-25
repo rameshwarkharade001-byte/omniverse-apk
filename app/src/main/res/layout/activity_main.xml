@@ -18,7 +18,7 @@
             android:layout_weight="1"
             android:background="#000000" />
 
-        <!-- Native Play Store / Realme Style Sponsored Game Card (hidden during gameplay) -->
+        <!-- Native Play Store / Realme Style Sponsored Game Card (hidden when empty or during gameplay) -->
         <LinearLayout
             android:id="@+id/sponsoredAdCard"
             android:layout_width="match_parent"
@@ -101,23 +101,131 @@
                 android:id="@+id/sponsoredCta"
                 android:layout_width="wrap_content"
                 android:layout_height="30dp"
-                android:background="@drawable/pill_bg"
+                android:background="@drawable/get_pill_bg"
                 android:gravity="center"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
-                android:text="INSTALL"
-                android:textColor="#FF8A1F"
+                android:text="GET"
+                android:textColor="#FFB057"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- High-Fill Start.io Banner Fallback (hidden during gameplay or when Native Sponsored Card is active) -->
+        <!-- Auto-Hide Start.io Banner Fallback (stays GONE until real ad fills — zero empty black strip!) -->
         <com.startapp.sdk.ads.banner.Banner
             android:id="@+id/startAppBanner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:visibility="visible" />
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Native Realme-Style Sponsored + Top Android Get Games Overlay -->
+    <LinearLayout
+        android:id="@+id/sponsoredGetOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#0E1015"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Get Top Games"
+                    android:textColor="#FFFFFF"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Sponsored installs &amp; official Play Store hits"
+                    android:textColor="#9CA3AF"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnCloseGetOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/pill_bg"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="← Instant Play"
+                android:textColor="#FF9436"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/sponsoredSectionHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="🔥 Sponsored Picks"
+                    android:textColor="#FFB057"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/nativeSponsoredList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="⭐ Top Android Games (Google Play)"
+                    android:textColor="#E5E7EB"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/topAndroidList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
     </LinearLayout>
 
     <ProgressBar

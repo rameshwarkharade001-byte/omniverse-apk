@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 13 -->
+<!-- OMNIVERSE_UI_VERSION: 14 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -318,7 +318,78 @@
       padding: 4px 14px; color: #8b92a2; font-size: 11px; font-weight: 700;
     }
     .nav-btn.active { color: #ffffff; }
+
+    /* v14 Realme-Style Hero Card with Color-Matched Footer */
+    .hero-item {
+      position: relative; width: 84vw; max-width: 340px; height: auto;
+      border-radius: 22px; overflow: hidden; flex-shrink: 0; scroll-snap-align: start;
+      background: #1b1e26; border: 1px solid rgba(255,255,255,0.09);
+      display: flex; flex-direction: column;
+    }
+    .hero-cover-wrap { position: relative; width: 100%; height: 142px; overflow: hidden; background: #14161c; }
+    .hero-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-footer {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: var(--hero-tint, #4e3f1a);
+    }
+    .hero-mini-icon {
+      width: 38px; height: 38px; border-radius: 10px; object-fit: cover;
+      flex-shrink: 0; background: #1b1e26; border: 1px solid rgba(255,255,255,0.16);
+    }
+    .hero-play-glass {
+      padding: 7px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      background: rgba(255,255,255,0.22); color: #ffffff; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    /* Compact Most Played 5-Icon Strip */
+    .most-played-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+    .mp-tile {
+      position: relative; width: 100%; aspect-ratio: 1 / 1;
+      border-radius: 15px; overflow: hidden; background: #1e212b;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    .mp-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Red NEW corner ribbon + player count */
+    .new-ribbon {
+      position: absolute; top: 5px; right: -14px;
+      background: #ef4444; color: #fff; font-size: 7.5px; font-weight: 900;
+      padding: 1.5px 16px; transform: rotate(38deg); letter-spacing: 0.4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .g-players {
+      margin-top: 2px; font-size: 9.5px; font-weight: 600; color: #71717a;
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+    }
+
+    /* Games Tab Dual Mode Switcher (Instant Play | Get Games) */
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: #12141a; padding: 5px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .mode-btn {
+      padding: 9px 10px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
+      color: #9ca3af; text-align: center;
+    }
+    .mode-btn.active { background: var(--accent); color: #ffffff; }
+    .mode-btn.get-mode {
+      background: rgba(255, 148, 54, 0.14); color: #ffb057;
+      border: 1px solid rgba(255, 148, 54, 0.35);
+    }
+
+    /* Bottom Smooth Fade behind Floating Nav Dock */
+    .nav-wrap {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      padding: 16px 12px 12px;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.92) 55%, #000000 100%);
+      display: flex; justify-content: center;
+      pointer-events: none;
+    }
+    .nav-dock { pointer-events: auto; }
   </style>
+
 </head>
 <body>
 
@@ -415,6 +486,15 @@
         <div id="heroCarousel" class="hero-row no-sb"></div>
       </section>
 
+      <!-- Compact Most Played 5-Icon Strip (Realme Style) -->
+      <section id="mostPlayedSec" class="card hidden" style="padding:12px 14px;">
+        <div class="sec-hdr" style="margin-bottom:10px;">
+          <div class="sec-title">Most played</div>
+          <button id="seeMoreMostPlayed" class="sec-link" type="button" style="font-size:16px;color:#9ca3af;">›</button>
+        </div>
+        <div id="mostPlayedRow" class="most-played-row"></div>
+      </section>
+
       <!-- Vibrant 6-Category Quick Launch Grid -->
       <section class="cat-grid">
         <button type="button" class="cat-card tap" data-cat="Racing" data-gmid="5" style="background:linear-gradient(135deg,#2a1612,#17131a);">🏎️ Racing</button>
@@ -446,7 +526,7 @@
       <!-- Unlimited Auto-Scroll Explore Grid -->
       <section class="card">
         <div class="sec-hdr" style="margin-bottom:8px;">
-          <div class="sec-title">Explore unlimited</div>
+          <div class="sec-title">Trending today</div>
           <span id="liveCountTag" class="sec-sub"></span>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:12px;">
@@ -473,6 +553,10 @@
 
     <!-- GAMES TAB -->
     <div id="viewGames" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="mode-switch">
+        <button id="btnInstantMode" type="button" class="mode-btn active tap">🎮 Instant Play</button>
+        <button id="btnGetGamesMode" type="button" class="mode-btn get-mode tap">📥 Get Games</button>
+      </div>
       <div id="catPills" class="search-chips no-sb" style="padding:0;"></div>
       <div class="card">
         <div class="sec-hdr">
@@ -768,16 +852,27 @@
       }
     });
 
-    function makeTileHtml(g, compact) {
+    function pseudoPlayers(idStr) {
+      let h = 0;
+      for (let i = 0; i < idStr.length; i++) h = ((h << 5) - h + idStr.charCodeAt(i)) | 0;
+      const k = 12 + (Math.abs(h) % 88);
+      return k + "K";
+    }
+
+    function makeTileHtml(g, compact, showNew) {
       const oriClass = g.landscape ? "wide" : "tall";
       const oriLabel = g.landscape ? "WIDE" : "TALL";
+      const playersHtml = compact ? "" : `<div class="g-players">👥 ${pseudoPlayers(g.id)}</div>`;
+      const newHtml = showNew ? `<span class="new-ribbon">NEW</span>` : "";
       return `
         <button type="button" class="${compact ? 'h-tile' : 'g-tile'} tap" data-gid="${esc(g.id)}">
           <div class="g-icon-wrap">
             <img src="${esc(g.thumb)}" loading="lazy" decoding="async" alt="${esc(g.title)}" onerror="this.closest('button').remove()" />
+            ${newHtml}
             <span class="ori-tag ${oriClass}">${oriLabel}</span>
           </div>
           <div class="g-name">${esc(g.title)}</div>
+          ${playersHtml}
         </button>`;
     }
 
@@ -801,7 +896,7 @@
       }
       const end = Math.min(homeRenderedCount + count, list.length);
       const chunk = list.slice(homeRenderedCount, end);
-      document.getElementById("trendingGrid").insertAdjacentHTML("beforeend", chunk.map(g => makeTileHtml(g, false)).join(""));
+      document.getElementById("trendingGrid").insertAdjacentHTML("beforeend", chunk.map((g, idx) => makeTileHtml(g, false, homeRenderedCount === 0 && idx < 4)).join(""));
       homeRenderedCount = end;
       if (list.length - homeRenderedCount < 48) fetchNextFromQueue();
     }
@@ -838,22 +933,34 @@
       // livePill hidden for clean header
       document.getElementById("liveCountTag").textContent = "";
 
-      if (!heroBuilt && allGames.length >= 4) {
+      if (!heroBuilt && allGames.length >= 5) {
         heroBuilt = true;
+        const heroTints = ["#59481A", "#5A331C", "#1B3B54", "#3C2252", "#1F4A36", "#54232E", "#2A3656"];
         const heroList = [...customFeatured, ...allGames.slice(0, 7)].slice(0, 7);
         document.getElementById("heroCarousel").innerHTML = heroList.map((g, i) => `
           <button type="button" class="hero-item tap" data-gid="${esc(g.id)}">
-            <img src="${esc(g.thumb)}" decoding="async" alt="${esc(g.title)}" onerror="this.closest('button').remove()" />
-            <div class="hero-grad"></div>
-            <span class="hero-badge">${i === 0 ? "★ GAME OF THE DAY" : esc(g.category)}</span>
-            <div class="hero-info">
-              <div style="text-align:left;min-width:0;">
+            <div class="hero-cover-wrap">
+              <img src="${esc(g.thumb)}" decoding="async" alt="${esc(g.title)}" onerror="this.closest('button').remove()" />
+              <span class="hero-badge">${i === 0 ? "★ GAME OF THE DAY" : esc(g.category)}</span>
+            </div>
+            <div class="hero-footer" style="--hero-tint:${heroTints[i % heroTints.length]};">
+              <img class="hero-mini-icon" src="${esc(g.thumb)}" decoding="async" alt="" />
+              <div style="text-align:left;min-width:0;flex:1;">
                 <div class="hero-title">${esc(g.title)}</div>
-                <div class="hero-meta">${esc(g.category)} • ${g.landscape ? "Landscape" : "Portrait"}</div>
+                <div class="hero-meta">${esc(g.category)} • Instant</div>
               </div>
-              <span class="play-pill">PLAY</span>
+              <span class="hero-play-glass">Play</span>
             </div>
           </button>`).join("");
+
+        const mpList = allGames.slice(2, 7);
+        if (mpList.length >= 5) {
+          document.getElementById("mostPlayedSec").classList.remove("hidden");
+          document.getElementById("mostPlayedRow").innerHTML = mpList.map(g => `
+            <button type="button" class="mp-tile tap" data-gid="${esc(g.id)}">
+              <img src="${esc(g.thumb)}" loading="lazy" decoding="async" alt="${esc(g.title)}" onerror="this.closest('button').remove()" />
+            </button>`).join("");
+        }
       }
 
       if (!freshBuilt && (freshGames.length >= 6 || allGames.length >= 20)) {
@@ -1221,8 +1328,30 @@
       localStorage.setItem("omni_recents_v6", "[]");
       renderRecents();
     };
+    let remoteShareUrl = "https://rameshwar291010f9.itch.io/omniverse-games-instant-play";
+    let remoteShareText = "Play 1,000+ instant games in 1 tiny 5 MB app — OMNIVERSE GAMES! No extra downloads needed. Try it now:";
+
+    window.onRemoteConfig = function(rawJson) {
+      try {
+        const cfg = JSON.parse(rawJson);
+        if (cfg && cfg.shareUrl) remoteShareUrl = cfg.shareUrl;
+        if (cfg && cfg.shareText) remoteShareText = cfg.shareText;
+      } catch (e) {}
+    };
+
+    const getBtn = document.getElementById("btnGetGamesMode");
+    if (getBtn) {
+      getBtn.onclick = () => {
+        if (window.OmniverseGames && window.OmniverseGames.openGetGamesPanel) {
+          window.OmniverseGames.openGetGamesPanel();
+        }
+      };
+    }
+    const mpMore = document.getElementById("seeMoreMostPlayed");
+    if (mpMore) mpMore.onclick = () => switchTab("Charts");
+
     document.getElementById("shareAppBtn").onclick = () => {
-      const msg = "Play 1,000+ instant games in 1 tiny 5 MB app — OMNIVERSE GAMES! No extra downloads needed. Try it now!";
+      const msg = remoteShareText + " " + remoteShareUrl;
       if (window.OmniverseGames && window.OmniverseGames.shareApp) {
         window.OmniverseGames.shareApp(msg);
       } else if (navigator.share) {

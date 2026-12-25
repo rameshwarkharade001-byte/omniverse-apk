@@ -1,15 +1,19 @@
 package com.omniverse.superapp
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.webkit.*
@@ -21,15 +25,20 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.startapp.sdk.ads.banner.Banner
+import com.startapp.sdk.ads.banner.BannerListener
 import com.startapp.sdk.ads.nativead.NativeAdDetails
 import com.startapp.sdk.ads.nativead.NativeAdPreferences
 import com.startapp.sdk.ads.nativead.StartAppNativeAd
 import com.startapp.sdk.adsbase.Ad
 import com.startapp.sdk.adsbase.StartAppAd
 import com.startapp.sdk.adsbase.StartAppSDK
+import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener
 import com.startapp.sdk.adsbase.adlisteners.AdEventListener
 import org.json.JSONObject
 import java.io.File
@@ -51,16 +60,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sponsoredTitle: TextView
     private lateinit var sponsoredDesc: TextView
     private lateinit var sponsoredCta: TextView
-    private lateinit var startAppBanner: View
-    private var adsStarted = false
+    private lateinit var startAppBanner: Banner
 
+    private lateinit var sponsoredGetOverlay: LinearLayout
+    private lateinit var sponsoredSectionHeader: TextView
+    private lateinit var nativeSponsoredList: LinearLayout
+    private lateinit var topAndroidList: LinearLayout
+
+    private var adsStarted = false
+    private var bannerReady = false
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var isLandscape = false
     private var inGame = false
     private var lastBackPress = 0L
+    private var gameOpenTimeMs = 0L
 
-    // Smart Anti-Spam Monetization State
+    // Smart Anti-Spam Monetization State (remotely tunable via config.json)
     private var videoInterstitial: StartAppAd? = null
     private var interstitialReady = false
     private var nativeAd: StartAppNativeAd? = null
@@ -71,13 +87,21 @@ class MainActivity : AppCompatActivity() {
     private var gamesExitedCount = 0
     private var browseSeconds = 0
 
+    private var cfgWarmupMs = 30_000L
+    private var cfgCooldownMs = 75_000L
+    private var cfgBrowseSec = 75
+    private var cfgExitEvery = 2
+
     private val uiHandler = Handler(Looper.getMainLooper())
     private val browseTicker = object : Runnable {
         override fun run() {
             if (!inGame) {
                 browseSeconds += 5
                 val now = System.currentTimeMillis()
-                if (browseSeconds >= 75 && (now - appStartTimeMs) >= 45_000L && (now - lastInterstitialMs) >= 120_000L) {
+                if (browseSeconds >= cfgBrowseSec &&
+                    (now - appStartTimeMs) >= cfgWarmupMs &&
+                    (now - lastInterstitialMs) >= cfgCooldownMs
+                ) {
                     browseSeconds = 0
                     showSmartVideoInterstitial()
                 }
@@ -95,10 +119,31 @@ class MainActivity : AppCompatActivity() {
     private val bundledHomeUrl = "file:///android_asset/index.html"
     private val otaUiUrl = "https://raw.githubusercontent.com/rameshwarkharade001-byte/omniverse-apk/main/ota/ui.html"
     private val customGamesUrl = "https://raw.githubusercontent.com/rameshwarkharade001-byte/omniverse-apk/main/custom-games.json"
+    private val remoteConfigUrl = "https://raw.githubusercontent.com/rameshwarkharade001-byte/omniverse-apk/main/config.json"
     private val mobileUA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
 
     private val otaFile: File
         get() = File(filesDir, "ota_ui.html")
+
+    private data class TopAndroidGame(
+        val title: String,
+        val pkg: String,
+        val rating: String,
+        val size: String,
+        val downloads: String,
+        val badgeColor: Int
+    )
+
+    private val curatedAndroidGames = listOf(
+        TopAndroidGame("Block Blast!", "com.block.juggle", "4.8", "145 MB", "270M+", 0xFFE53935.toInt()),
+        TopAndroidGame("Ludo King", "com.ludo.king", "4.4", "92 MB", "1B+", 0xFF1E88E5.toInt()),
+        TopAndroidGame("BGMI: Battlegrounds India", "com.pubg.imobile", "4.5", "1.1 GB", "100M+", 0xFFFF8F00.toInt()),
+        TopAndroidGame("Indian Bikes Driving 3D", "com.Rohit.IndianBikes", "4.4", "130 MB", "100M+", 0xFF43A047.toInt()),
+        TopAndroidGame("Roblox", "com.roblox.client", "4.5", "185 MB", "1B+", 0xFF3949AB.toInt()),
+        TopAndroidGame("Carrom Pool: Disc Game", "com.miniclip.carrom", "4.5", "125 MB", "500M+", 0xFF8D6E63.toInt()),
+        TopAndroidGame("Subway Surfers", "com.kiloo.subwaysurf", "4.6", "175 MB", "1B+", 0xFF8E24AA.toInt()),
+        TopAndroidGame("Free Fire MAX", "com.dts.freefiremax", "4.4", "620 MB", "500M+", 0xFFD84315.toInt())
+    )
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,6 +171,16 @@ class MainActivity : AppCompatActivity() {
         sponsoredCta = findViewById(R.id.sponsoredCta)
         startAppBanner = findViewById(R.id.startAppBanner)
 
+        sponsoredGetOverlay = findViewById(R.id.sponsoredGetOverlay)
+        sponsoredSectionHeader = findViewById(R.id.sponsoredSectionHeader)
+        nativeSponsoredList = findViewById(R.id.nativeSponsoredList)
+        topAndroidList = findViewById(R.id.topAndroidList)
+
+        findViewById<TextView>(R.id.btnCloseGetOverlay).setOnClickListener {
+            sponsoredGetOverlay.visibility = View.GONE
+        }
+        populateTopAndroidGamesList()
+
         // Initialize Start.io 5.x SDK AFTER views are bound (App ID: 211284057)
         try {
             StartAppSDK.initParams(applicationContext, "211284057")
@@ -135,20 +190,44 @@ class MainActivity : AppCompatActivity() {
                 }
                 .init()
         } catch (_: Exception) {}
-        uiHandler.postDelayed({ startAdsOnce() }, 2000L)
+        uiHandler.postDelayed({ startAdsOnce() }, 1800L)
 
         setupWebView()
         setupAssistBar()
         setupBackHandler()
+        setupDailyNotifications()
 
         loadHomePage()
         checkOtaUpdateInBackground()
+        fetchRemoteConfigInBackground()
         uiHandler.postDelayed(browseTicker, 5000L)
     }
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(browseTicker)
         super.onDestroy()
+    }
+
+    private fun setupDailyNotifications() {
+        DailyGameNotificationReceiver.scheduleDaily(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val prefs = getSharedPreferences("omniverse_prefs", MODE_PRIVATE)
+            val asked = prefs.getBoolean("notif_asked_v14", false)
+            if (!asked && ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                prefs.edit().putBoolean("notif_asked_v14", true).apply()
+                uiHandler.postDelayed({
+                    ActivityCompat.requestPermissions(
+                        this,
+                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                        1409
+                    )
+                }, 2500L)
+            }
+        }
     }
 
     private fun startAdsOnce() {
@@ -164,17 +243,42 @@ class MainActivity : AppCompatActivity() {
         } else if (sponsoredAdsList.isNotEmpty()) {
             sponsoredAdCard.visibility = View.VISIBLE
             startAppBanner.visibility = View.GONE
-        } else {
+        } else if (bannerReady) {
             sponsoredAdCard.visibility = View.GONE
             startAppBanner.visibility = View.VISIBLE
+        } else {
+            // Zero empty black strip when no ad is filled!
+            sponsoredAdCard.visibility = View.GONE
+            startAppBanner.visibility = View.GONE
         }
     }
 
     private fun setupStartIoAds() {
         try {
             updateBottomAdVisibility()
+            setupBannerWithListener()
             preloadVideoInterstitial()
             loadSponsoredNativeAds()
+        } catch (_: Exception) {}
+    }
+
+    private fun setupBannerWithListener() {
+        try {
+            startAppBanner.setBannerListener(object : BannerListener {
+                override fun onReceiveAd(banner: View?) {
+                    bannerReady = true
+                    runOnUiThread { updateBottomAdVisibility() }
+                }
+
+                override fun onFailedToReceiveAd(banner: View?) {
+                    bannerReady = false
+                    runOnUiThread { updateBottomAdVisibility() }
+                }
+
+                override fun onImpression(banner: View?) {}
+                override fun onClick(banner: View?) {}
+            })
+            startAppBanner.loadAd()
         } catch (_: Exception) {}
     }
 
@@ -187,8 +291,9 @@ class MainActivity : AppCompatActivity() {
                 override fun onReceiveAd(ad: Ad) {
                     interstitialReady = true
                 }
+
                 override fun onFailedToReceiveAd(ad: Ad?) {
-                    // Fallback to standard closeable fullscreen interstitial
+                    // Fallback to standard 5-10s skippable fullscreen interstitial
                     try {
                         adObj.loadAd(StartAppAd.AdMode.AUTOMATIC, object : AdEventListener {
                             override fun onReceiveAd(a: Ad) { interstitialReady = true }
@@ -203,14 +308,25 @@ class MainActivity : AppCompatActivity() {
     private fun showSmartVideoInterstitial() {
         try {
             val now = System.currentTimeMillis()
-            if ((now - appStartTimeMs) < 45_000L) return
-            if ((now - lastInterstitialMs) < 60_000L) return
-            val ad = videoInterstitial ?: return
+            if ((now - appStartTimeMs) < cfgWarmupMs) return
+            if ((now - lastInterstitialMs) < cfgCooldownMs) return
+            val ad = videoInterstitial ?: run {
+                preloadVideoInterstitial()
+                return
+            }
             if (interstitialReady) {
                 interstitialReady = false
                 lastInterstitialMs = now
-                ad.showAd()
-                preloadVideoInterstitial()
+                ad.showAd(object : AdDisplayListener {
+                    override fun adHidden(a: Ad) {
+                        preloadVideoInterstitial()
+                    }
+                    override fun adDisplayed(a: Ad) {}
+                    override fun adClicked(a: Ad) {}
+                    override fun adNotDisplayed(a: Ad) {
+                        preloadVideoInterstitial()
+                    }
+                })
             } else {
                 preloadVideoInterstitial()
             }
@@ -220,7 +336,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadSponsoredNativeAds() {
         try {
             val prefs = NativeAdPreferences().apply {
-                setAdsNumber(5)
+                setAdsNumber(8)
                 setAutoBitmapDownload(true)
             }
             val nAd = StartAppNativeAd(applicationContext)
@@ -234,9 +350,11 @@ class MainActivity : AppCompatActivity() {
                         currentSponsoredIdx = 0
                         runOnUiThread {
                             if (!inGame) bindSponsoredAd(sponsoredAdsList[0])
+                            populateNativeSponsoredGetList()
                         }
                     }
                 }
+
                 override fun onFailedToReceiveAd(ad: Ad?) {}
             })
         } catch (_: Exception) {}
@@ -248,7 +366,7 @@ class MainActivity : AppCompatActivity() {
             val ratingTxt = if (ad.rating > 0f) "★ ${String.format("%.1f", ad.rating)} • " else ""
             sponsoredDesc.text = "${ratingTxt}${ad.description ?: "Sponsored Game"}"
             val cta = ad.callToAction
-            sponsoredCta.text = if (!cta.isNullOrBlank()) cta.uppercase() else "INSTALL"
+            sponsoredCta.text = if (!cta.isNullOrBlank()) cta.uppercase() else "GET"
             val bmp = ad.imageBitmap
             if (bmp != null) {
                 sponsoredIcon.setImageBitmap(bmp)
@@ -256,6 +374,85 @@ class MainActivity : AppCompatActivity() {
             updateBottomAdVisibility()
             ad.registerViewForInteraction(sponsoredAdCard)
         } catch (_: Exception) {}
+    }
+
+    private fun populateNativeSponsoredGetList() {
+        try {
+            nativeSponsoredList.removeAllViews()
+            if (sponsoredAdsList.isEmpty()) {
+                sponsoredSectionHeader.visibility = View.GONE
+                return
+            }
+            sponsoredSectionHeader.visibility = View.VISIBLE
+            val inflater = LayoutInflater.from(this)
+            for (ad in sponsoredAdsList) {
+                val row = inflater.inflate(R.layout.item_get_game, nativeSponsoredList, false)
+                val icon = row.findViewById<ImageView>(R.id.getItemIcon)
+                val badge = row.findViewById<TextView>(R.id.getItemAdBadge)
+                val title = row.findViewById<TextView>(R.id.getItemTitle)
+                val meta = row.findViewById<TextView>(R.id.getItemMeta)
+                val btn = row.findViewById<TextView>(R.id.getItemBtn)
+
+                badge.visibility = View.VISIBLE
+                title.text = ad.title ?: "Sponsored Game"
+                val ratingStr = if (ad.rating > 0f) "★ ${String.format("%.1f", ad.rating)} • " else "★ 4.6 • "
+                meta.text = "${ratingStr}${ad.category ?: "Free Install"}"
+                btn.text = if (!ad.callToAction.isNullOrBlank() && ad.callToAction.length <= 8) ad.callToAction else "Get"
+                ad.imageBitmap?.let { icon.setImageBitmap(it) }
+
+                // Register with Start.io SDK so every impression & install is officially tracked & paid
+                ad.registerViewForInteraction(row)
+                nativeSponsoredList.addView(row)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun populateTopAndroidGamesList() {
+        topAndroidList.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        for (game in curatedAndroidGames) {
+            val row = inflater.inflate(R.layout.item_get_game, topAndroidList, false)
+            val icon = row.findViewById<ImageView>(R.id.getItemIcon)
+            val title = row.findViewById<TextView>(R.id.getItemTitle)
+            val meta = row.findViewById<TextView>(R.id.getItemMeta)
+            val btn = row.findViewById<TextView>(R.id.getItemBtn)
+
+            val bg = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 24f
+                setColor(game.badgeColor)
+            }
+            icon.background = bg
+            icon.setImageResource(R.mipmap.ic_launcher)
+
+            title.text = game.title
+            meta.text = "★ ${game.rating} | ${game.size} | ↓ ${game.downloads}"
+            btn.text = "Get"
+
+            val openPlayStore = View.OnClickListener {
+                openPlayStoreListing(game.pkg)
+            }
+            row.setOnClickListener(openPlayStore)
+            btn.setOnClickListener(openPlayStore)
+            topAndroidList.addView(row)
+        }
+    }
+
+    private fun openPlayStoreListing(packageName: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")))
+        } catch (_: Exception) {
+            try {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
+                    )
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Unable to open Google Play", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun extractUiVersion(html: String): Int {
@@ -308,6 +505,23 @@ class MainActivity : AppCompatActivity() {
                             webView.evaluateJavascript("window.onOtaUpdateReady && window.onOtaUpdateReady($remoteVer);", null)
                         }
                     }
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun fetchRemoteConfigInBackground() {
+        thread {
+            try {
+                val raw = fetchUrlText("$remoteConfigUrl?t=${System.currentTimeMillis()}") ?: return@thread
+                val obj = JSONObject(raw)
+                cfgWarmupMs = (obj.optInt("interstitialWarmupSec", 30).coerceIn(15, 180)) * 1000L
+                cfgCooldownMs = (obj.optInt("interstitialCooldownSec", 75).coerceIn(45, 300)) * 1000L
+                cfgBrowseSec = obj.optInt("browseAdSec", 75).coerceIn(45, 240)
+                cfgExitEvery = obj.optInt("exitAdEvery", 2).coerceIn(1, 5)
+                val safeJs = JSONObject.quote(raw)
+                runOnUiThread {
+                    webView.evaluateJavascript("window.onRemoteConfig && window.onRemoteConfig($safeJs);", null)
                 }
             } catch (_: Exception) {}
         }
@@ -443,6 +657,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun goHome() {
+        val playedDurationMs = if (gameOpenTimeMs > 0L) System.currentTimeMillis() - gameOpenTimeMs else 0L
         inGame = false
         browseSeconds = 0
         assistActions.visibility = View.GONE
@@ -452,7 +667,7 @@ class MainActivity : AppCompatActivity() {
         loadHomePage()
 
         gamesExitedCount++
-        if (gamesExitedCount % 2 == 0) {
+        if (gamesExitedCount % cfgExitEvery == 0 || playedDurationMs >= 60_000L) {
             uiHandler.postDelayed({ showSmartVideoInterstitial() }, 350L)
         }
     }
@@ -462,6 +677,8 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 if (customView != null) {
                     webView.webChromeClient?.onHideCustomView()
+                } else if (sponsoredGetOverlay.visibility == View.VISIBLE) {
+                    sponsoredGetOverlay.visibility = View.GONE
                 } else if (inGame) {
                     val now = System.currentTimeMillis()
                     if (now - lastBackPress < 1800) {
@@ -505,7 +722,9 @@ class MainActivity : AppCompatActivity() {
         fun openGame(name: String, url: String, landscape: Boolean) {
             runOnUiThread {
                 inGame = true
+                gameOpenTimeMs = System.currentTimeMillis()
                 browseSeconds = 0
+                sponsoredGetOverlay.visibility = View.GONE
                 updateBottomAdVisibility()
                 setImmersiveFullscreen(true)
                 if (landscape) {
@@ -516,6 +735,18 @@ class MainActivity : AppCompatActivity() {
                     requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
                 webView.loadUrl(url)
+            }
+        }
+
+        @JavascriptInterface
+        fun openGetGamesPanel() {
+            runOnUiThread {
+                if (sponsoredAdsList.isEmpty()) {
+                    loadSponsoredNativeAds()
+                } else {
+                    populateNativeSponsoredGetList()
+                }
+                sponsoredGetOverlay.visibility = View.VISIBLE
             }
         }
 
