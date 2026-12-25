@@ -32,6 +32,7 @@ class DailyGameNotificationReceiver : BroadcastReceiver() {
 
         ensureChannel(context)
 
+        val slot = 0
         val dayIndex = Calendar.getInstance().get(Calendar.DAY_OF_YEAR) % MESSAGES.size
         val (title, body) = MESSAGES[dayIndex]
 
@@ -107,7 +108,7 @@ class DailyGameNotificationReceiver : BroadcastReceiver() {
 
                 val cal = Calendar.getInstance().apply {
                     timeInMillis = System.currentTimeMillis()
-                    set(Calendar.HOUR_OF_DAY, 18)
+                    set(Calendar.HOUR_OF_DAY, 10)
                     set(Calendar.MINUTE, 30)
                     set(Calendar.SECOND, 0)
                     if (timeInMillis <= System.currentTimeMillis() + 60_000L) {
@@ -115,12 +116,15 @@ class DailyGameNotificationReceiver : BroadcastReceiver() {
                     }
                 }
 
-                am.setInexactRepeating(
-                    AlarmManager.RTC_WAKEUP,
-                    cal.timeInMillis,
-                    AlarmManager.INTERVAL_DAY,
-                    pi
-                )
+                listOf(Pair(10,30),Pair(15,30),Pair(20,0)).forEachIndexed { idx, (hh,mm) ->
+                    val ci = Calendar.getInstance().apply {
+                        timeInMillis = System.currentTimeMillis()
+                        set(Calendar.HOUR_OF_DAY, hh); set(Calendar.MINUTE, mm); set(Calendar.SECOND, 0)
+                        if (timeInMillis <= System.currentTimeMillis() + 60_000L) add(Calendar.DAY_OF_YEAR, 1)
+                    }
+                    val pii = PendingIntent.getBroadcast(context, 15100+idx, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    am.setInexactRepeating(AlarmManager.RTC_WAKEUP, ci.timeInMillis, AlarmManager.INTERVAL_DAY, pii)
+                }
             } catch (_: Exception) {
             }
         }

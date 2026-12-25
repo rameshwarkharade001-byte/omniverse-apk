@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 14 -->
+<!-- OMNIVERSE_UI_VERSION: 16 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -37,7 +37,6 @@
     .hdr {
       position: sticky; top: 0; z-index: 30;
       background: rgba(0, 0, 0, 0.94);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       padding: 12px 16px 10px;
       display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid rgba(255,255,255,0.04);
@@ -263,7 +262,7 @@
     /* Instant Launch Toast Overlay */
     .launch-toast {
       position: fixed; inset: 0; z-index: 90;
-      background: rgba(0,0,0,0.82); backdrop-filter: blur(8px);
+      background: rgba(0,0,0,0.82);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
     }
     .launch-ring {
@@ -307,7 +306,6 @@
     .nav-dock {
       width: 100%; max-width: 440px;
       background: rgba(22, 24, 30, 0.96);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.09);
       box-shadow: 0 12px 32px rgba(0,0,0,0.8);
       border-radius: 999px; padding: 7px 10px;
@@ -388,6 +386,18 @@
       pointer-events: none;
     }
     .nav-dock { pointer-events: auto; }
+
+    .hdr{background:rgba(6,7,10,.98)!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+    .card{contain:layout style;background:#111318!important;border:1px solid rgba(255,255,255,.05)!important;border-radius:22px!important}
+    .g-tile,.h-tile{contain:layout style}
+    .ori-tag{display:none!important}
+    .g-icon-wrap{border-radius:16px!important}
+    .cat-card{padding:12px 10px!important;border-radius:14px!important;justify-content:center!important;background:#171a22!important;border:1px solid rgba(255,255,255,.07)!important;font-weight:700!important}
+    .hero-cover-wrap{height:148px!important}
+    .hero-item .hero-mini-icon{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;border-radius:10px!important;object-fit:cover!important;flex-shrink:0!important}
+    .new-ribbon{top:6px!important;right:6px!important;transform:none!important;border-radius:6px!important;padding:2px 5px!important;font-size:8px!important;background:#e11d48!important}
+    .nav-dock{background:rgba(18,20,26,.98)!important}
+    .launch-toast{background:rgba(0,0,0,.94)!important}
   </style>
 
 </head>
@@ -439,7 +449,7 @@
     <div class="search-row">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="searchInput" class="search-input" type="text" placeholder="Instant search (Car, Ludo, Bike, Sniper, Cricket...)" />
-      <button id="clearSearchBtn" class="search-clear hidden" type="button">✕</button>
+      <button id="clearSearchBtn" class="search-clear hidden" type="button">Clear</button>
     </div>
     <div id="quickSearchChips" class="search-chips no-sb"></div>
   </div>
@@ -497,18 +507,18 @@
 
       <!-- Vibrant 6-Category Quick Launch Grid -->
       <section class="cat-grid">
-        <button type="button" class="cat-card tap" data-cat="Racing" data-gmid="5" style="background:linear-gradient(135deg,#2a1612,#17131a);">🏎️ Racing</button>
-        <button type="button" class="cat-card tap" data-cat="Action" data-gmid="1" style="background:linear-gradient(135deg,#291627,#17131a);">⚔️ Action</button>
-        <button type="button" class="cat-card tap" data-cat="Shooting" data-gmid="8" style="background:linear-gradient(135deg,#18242e,#17131a);">🔫 Sniper</button>
-        <button type="button" class="cat-card tap" data-cat="Sports" data-gmid="9" style="background:linear-gradient(135deg,#132a1d,#17131a);">🏏 Sports</button>
-        <button type="button" class="cat-card tap" data-cat="Puzzle" data-gmid="7" style="background:linear-gradient(135deg,#252012,#17131a);">🧩 Puzzle</button>
-        <button type="button" class="cat-card tap" data-cat="Multiplayer" data-gmid="6" style="background:linear-gradient(135deg,#1d1930,#17131a);">👥 2 Player</button>
+        <button type="button" class="cat-card tap" data-cat="Racing" data-gmid="5" style="background:linear-gradient(135deg,#2a1612,#17131a);">️ Racing</button>
+        <button type="button" class="cat-card tap" data-cat="Action" data-gmid="1" style="background:linear-gradient(135deg,#291627,#17131a);">️ Action</button>
+        <button type="button" class="cat-card tap" data-cat="Shooting" data-gmid="8" style="background:linear-gradient(135deg,#18242e,#17131a);"> Sniper</button>
+        <button type="button" class="cat-card tap" data-cat="Sports" data-gmid="9" style="background:linear-gradient(135deg,#132a1d,#17131a);"> Sports</button>
+        <button type="button" class="cat-card tap" data-cat="Puzzle" data-gmid="7" style="background:linear-gradient(135deg,#252012,#17131a);"> Puzzle</button>
+        <button type="button" class="cat-card tap" data-cat="Multiplayer" data-gmid="6" style="background:linear-gradient(135deg,#1d1930,#17131a);"> 2 Player</button>
       </section>
 
       <!-- Fresh New Releases -->
       <section class="card">
         <div class="sec-hdr">
-          <div class="sec-title">🔥 Fresh drops today</div>
+          <div class="sec-title"> Fresh drops today</div>
           <span class="sec-sub">New Releases</span>
         </div>
         <div id="freshRow" class="h-row no-sb"></div>
@@ -517,7 +527,7 @@
       <!-- Play Store Style Suggested For You -->
       <section id="suggestedSec" class="card hidden">
         <div class="sec-hdr">
-          <div class="sec-title">⭐ Suggested for you</div>
+          <div class="sec-title"> Suggested for you</div>
           <span class="sec-sub">Top Rated</span>
         </div>
         <div id="suggestedList" class="ps-list"></div>
@@ -531,8 +541,8 @@
         </div>
         <div style="display:flex;gap:6px;margin-bottom:12px;">
           <button type="button" class="mini-chip active tap" data-ori="all">All</button>
-          <button type="button" class="mini-chip tap" data-ori="wide">🎮 Landscape</button>
-          <button type="button" class="mini-chip tap" data-ori="tall">📱 Portrait</button>
+          <button type="button" class="mini-chip tap" data-ori="wide"> Landscape</button>
+          <button type="button" class="mini-chip tap" data-ori="tall"> Portrait</button>
         </div>
         <div id="trendingGrid" class="grid-4"></div>
         <div id="homeSentinel" class="auto-loader">
@@ -546,7 +556,7 @@
     <div id="viewCharts" class="card hidden">
       <div class="sec-hdr">
         <div class="sec-title">Top Global Charts</div>
-        <span class="sec-sub">Tap ★ to Favorite</span>
+        <span class="sec-sub">Top Rated</span>
       </div>
       <div id="chartsList" class="chart-list"></div>
     </div>
@@ -554,8 +564,8 @@
     <!-- GAMES TAB -->
     <div id="viewGames" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
       <div class="mode-switch">
-        <button id="btnInstantMode" type="button" class="mode-btn active tap">🎮 Instant Play</button>
-        <button id="btnGetGamesMode" type="button" class="mode-btn get-mode tap">📥 Get Games</button>
+        <button id="btnInstantMode" type="button" class="mode-btn active tap"> Instant Play</button>
+        <button id="btnGetGamesMode" type="button" class="mode-btn get-mode tap"> Get Games</button>
       </div>
       <div id="catPills" class="search-chips no-sb" style="padding:0;"></div>
       <div class="card">
@@ -588,7 +598,7 @@
           <div class="stat-lbl">Played</div>
         </div>
         <div class="stat-box">
-          <div id="statStreak" class="stat-val">1🔥</div>
+          <div id="statStreak" class="stat-val">1d</div>
           <div class="stat-lbl">Day Streak</div>
         </div>
         <div class="stat-box">
@@ -598,7 +608,7 @@
       </div>
 
       <button id="shareAppBtn" class="share-btn tap" type="button">
-        <span>🚀 Share Omniverse with Friends</span>
+        <span> Share Omniverse with Friends</span>
       </button>
 
       <section class="card">
@@ -615,7 +625,7 @@
           <div class="sec-title">Favorites</div>
         </div>
         <div id="favGrid" class="grid-4"></div>
-        <div id="favEmpty" class="empty-msg hidden">Tap ★ in Charts to save your favorite games.</div>
+        <div id="favEmpty" class="empty-msg hidden">Save favorites from Charts.</div>
       </section>
     </div>
 
@@ -656,18 +666,18 @@
 
   <script>
     const CATS = [
-      { key: "All", label: "🔥 All", gmId: "0" },
-      { key: "Racing", label: "🏎️ Racing", gmId: "5" },
-      { key: "Action", label: "⚔️ Action", gmId: "1" },
-      { key: "Shooting", label: "🔫 Shooting", gmId: "8" },
-      { key: "Sports", label: "🏏 Sports", gmId: "9" },
-      { key: "Arcade", label: "🕹️ Arcade", gmId: "2" },
-      { key: "Puzzle", label: "🧩 Puzzle", gmId: "7" },
-      { key: "Adventure", label: "🗺️ Adventure", gmId: "3" },
-      { key: "Multiplayer", label: "👥 Multiplayer", gmId: "6" },
-      { key: "Board", label: "🎲 Board", gmId: "4" },
-      { key: "Stickman", label: "🥷 Stickman", gmId: "11" },
-      { key: "3D", label: "🧊 3D", gmId: "10" }
+      { key: "All", label: " All", gmId: "0" },
+      { key: "Racing", label: "️ Racing", gmId: "5" },
+      { key: "Action", label: "️ Action", gmId: "1" },
+      { key: "Shooting", label: " Shooting", gmId: "8" },
+      { key: "Sports", label: " Sports", gmId: "9" },
+      { key: "Arcade", label: "️ Arcade", gmId: "2" },
+      { key: "Puzzle", label: " Puzzle", gmId: "7" },
+      { key: "Adventure", label: "️ Adventure", gmId: "3" },
+      { key: "Multiplayer", label: " Multiplayer", gmId: "6" },
+      { key: "Board", label: " Board", gmId: "4" },
+      { key: "Stickman", label: " Stickman", gmId: "11" },
+      { key: "3D", label: " 3D", gmId: "10" }
     ];
 
     const QUICK_SEARCHES = ["Car", "Racing", "Bike", "Ludo", "Sniper", "Cricket", "Chess", "Stickman", "Zombie", "Football", "2 Player", "Subway"];
@@ -862,7 +872,7 @@
     function makeTileHtml(g, compact, showNew) {
       const oriClass = g.landscape ? "wide" : "tall";
       const oriLabel = g.landscape ? "WIDE" : "TALL";
-      const playersHtml = compact ? "" : `<div class="g-players">👥 ${pseudoPlayers(g.id)}</div>`;
+      const playersHtml = compact ? "" : `<div class="g-players"> ${pseudoPlayers(g.id)}</div>`;
       const newHtml = showNew ? `<span class="new-ribbon">NEW</span>` : "";
       return `
         <button type="button" class="${compact ? 'h-tile' : 'g-tile'} tap" data-gid="${esc(g.id)}">
@@ -941,7 +951,7 @@
           <button type="button" class="hero-item tap" data-gid="${esc(g.id)}">
             <div class="hero-cover-wrap">
               <img src="${esc(g.thumb)}" decoding="async" alt="${esc(g.title)}" onerror="this.closest('button').remove()" />
-              <span class="hero-badge">${i === 0 ? "★ GAME OF THE DAY" : esc(g.category)}</span>
+              <span class="hero-badge">${i === 0 ? "FEATURED" : esc(g.category)}</span>
             </div>
             <div class="hero-footer" style="--hero-tint:${heroTints[i % heroTints.length]};">
               <img class="hero-mini-icon" src="${esc(g.thumb)}" decoding="async" alt="" />
@@ -978,7 +988,7 @@
               <div class="ps-mid tap" data-gid="${esc(g.id)}">
                 <div class="ps-title">${esc(g.title)}</div>
                 <div class="ps-meta">
-                  <span class="ps-star">★ ${ratings[idx % ratings.length]}</span>
+                  <span class="ps-star">${ratings[idx % ratings.length]} rating</span>
                   <span>• ${esc(g.category)}</span>
                   <span>• Instant</span>
                 </div>
@@ -1017,7 +1027,7 @@
               <div class="chart-title">${esc(g.title)}</div>
               <div class="chart-cat">${esc(g.category)} • ${g.landscape ? "Wide" : "Tall"}</div>
             </div>
-            <button type="button" class="fav-btn tap" data-fav="${esc(g.id)}" style="color:${isFav ? '#facc15' : '#6b7280'}">${isFav ? '★' : '☆'}</button>
+            <button type="button" class="fav-btn tap" data-fav="${esc(g.id)}" style="color:${isFav ? '#facc15' : '#6b7280'}">${isFav ? '' : ''}</button>
             <button type="button" class="play-pill tap" data-gid="${esc(g.id)}">Play</button>
           </div>`;
       }).join("");
@@ -1028,7 +1038,7 @@
       const lvl = totalPlays >= 50 ? "GRANDMASTER" : totalPlays >= 20 ? "PRO GAMER" : totalPlays >= 5 ? "RISING STAR" : "ROOKIE GAMER";
       document.getElementById("gamerLevelBadge").textContent = lvl;
       document.getElementById("statPlayed").textContent = String(totalPlays);
-      document.getElementById("statStreak").textContent = userStreak + "🔥";
+      document.getElementById("statStreak").textContent = userStreak + "d";
       document.getElementById("statFavs").textContent = String(favs.length);
 
       const rg = document.getElementById("recentGrid");
@@ -1184,10 +1194,7 @@
     let initialPrefetch = 3; // Pre-warm 3 fast categories (~350 games) right at startup!
 
     // Native Callbacks
-    window.onOtaUpdateReady = function(ver) {
-      document.getElementById("otaText").textContent = "New Update v" + ver + " Ready!";
-      document.getElementById("otaBanner").classList.remove("hidden");
-    };
+    window.onOtaUpdateReady = function(ver) {};
 
     window.onCustomGames = function(rawJson) {
       try {

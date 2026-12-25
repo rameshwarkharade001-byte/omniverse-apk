@@ -1194,10 +1194,7 @@
     let initialPrefetch = 3; // Pre-warm 3 fast categories (~350 games) right at startup!
 
     // Native Callbacks
-    window.onOtaUpdateReady = function(ver) {
-      document.getElementById("otaText").textContent = "New Update v" + ver + " Ready!";
-      document.getElementById("otaBanner").classList.remove("hidden");
-    };
+    window.onOtaUpdateReady = function(ver) {};
 
     window.onCustomGames = function(rawJson) {
       try {

@@ -500,11 +500,7 @@ class MainActivity : AppCompatActivity() {
                 val activeVer = maxOf(bundledVer, currentCachedVer)
                 if (remoteVer > activeVer) {
                     otaFile.writeText(remoteHtml)
-                    runOnUiThread {
-                        if (!inGame) {
-                            webView.evaluateJavascript("window.onOtaUpdateReady && window.onOtaUpdateReady($remoteVer);", null)
-                        }
-                    }
+                    // Silent background OTA
                 }
             } catch (_: Exception) {}
         }
