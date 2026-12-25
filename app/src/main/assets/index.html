@@ -330,8 +330,9 @@
       display: flex; align-items: center; gap: 10px; padding: 10px 12px;
       background: var(--hero-tint, #4e3f1a);
     }
-    .hero-mini-icon {
-      width: 38px; height: 38px; border-radius: 10px; object-fit: cover;
+    .hero-item .hero-mini-icon {
+      width: 40px !important; height: 40px !important; min-width: 40px; min-height: 40px;
+      border-radius: 10px; object-fit: cover;
       flex-shrink: 0; background: #1b1e26; border: 1px solid rgba(255,255,255,0.16);
     }
     .hero-play-glass {
@@ -387,18 +388,41 @@
     }
     .nav-dock { pointer-events: auto; }
 
-    .hdr{background:rgba(6,7,10,.98)!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
-    .card{contain:layout style;background:#111318!important;border:1px solid rgba(255,255,255,.05)!important;border-radius:22px!important}
-    .g-tile,.h-tile{contain:layout style}
-    .ori-tag{display:none!important}
-    .g-icon-wrap{border-radius:16px!important}
-    .cat-card{padding:12px 10px!important;border-radius:14px!important;justify-content:center!important;background:#171a22!important;border:1px solid rgba(255,255,255,.07)!important;font-weight:700!important}
-    .hero-cover-wrap{height:148px!important}
-    .hero-item .hero-mini-icon{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;border-radius:10px!important;object-fit:cover!important;flex-shrink:0!important}
-    .new-ribbon{top:6px!important;right:6px!important;transform:none!important;border-radius:6px!important;padding:2px 5px!important;font-size:8px!important;background:#e11d48!important}
-    .nav-dock{background:rgba(18,20,26,.98)!important}
-    .launch-toast{background:rgba(0,0,0,.94)!important}
+    /* v16 Ultra-Fast Zero-Emoji Pro Polish */
+    .hdr { background: rgba(6, 7, 10, 0.98) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
+    .card { contain: layout style; background: #111318 !important; border: 1px solid rgba(255,255,255,0.05) !important; border-radius: 22px !important; }
+    .g-tile, .h-tile { contain: layout style; }
+    .ori-tag { display: none !important; }
+    .g-icon-wrap { border-radius: 16px !important; box-shadow: 0 3px 10px rgba(0,0,0,0.45) !important; }
+    .cat-card {
+      padding: 12px 10px !important; border-radius: 14px !important;
+      display: flex !important; align-items: center !important; justify-content: center !important; gap: 7px !important;
+      font-size: 12.5px !important; font-weight: 700 !important; letter-spacing: -0.1px !important;
+      background: #171a22 !important; border: 1px solid rgba(255,255,255,0.07) !important;
+      color: #f3f4f6 !important;
+    }
+    .cat-card svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.9; color: #ff9436; }
+    .hero-item { border-radius: 20px !important; }
+    .hero-cover-wrap { height: 148px !important; }
+    .hero-item .hero-mini-icon {
+      width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important;
+      max-width: 40px !important; max-height: 40px !important;
+      border-radius: 10px !important; object-fit: cover !important; flex-shrink: 0 !important;
+    }
+    .hero-play-glass { padding: 7px 18px !important; font-size: 12.5px !important; font-weight: 700 !important; }
+    .new-ribbon {
+      top: 6px !important; right: 6px !important; transform: none !important;
+      border-radius: 6px !important; padding: 2px 5px !important; font-size: 8px !important;
+      letter-spacing: 0.5px !important; background: #e11d48 !important;
+    }
+    .g-players { font-size: 9.5px !important; color: #7b8190 !important; margin-top: 2px !important; }
+    .nav-dock { background: rgba(18, 20, 26, 0.98) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
+    .mode-btn { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700 !important; }
+    .mode-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .launch-toast { background: rgba(0, 0, 0, 0.94) !important; }
+    .fav-btn svg { width: 16px; height: 16px; }
   </style>
+
 
 </head>
 <body>
@@ -505,20 +529,20 @@
         <div id="mostPlayedRow" class="most-played-row"></div>
       </section>
 
-      <!-- Vibrant 6-Category Quick Launch Grid -->
+      <!-- Clean 6-Category Quick Grid (Zero Emoji) -->
       <section class="cat-grid">
-        <button type="button" class="cat-card tap" data-cat="Racing" data-gmid="5" style="background:linear-gradient(135deg,#2a1612,#17131a);">️ Racing</button>
-        <button type="button" class="cat-card tap" data-cat="Action" data-gmid="1" style="background:linear-gradient(135deg,#291627,#17131a);">️ Action</button>
-        <button type="button" class="cat-card tap" data-cat="Shooting" data-gmid="8" style="background:linear-gradient(135deg,#18242e,#17131a);"> Sniper</button>
-        <button type="button" class="cat-card tap" data-cat="Sports" data-gmid="9" style="background:linear-gradient(135deg,#132a1d,#17131a);"> Sports</button>
-        <button type="button" class="cat-card tap" data-cat="Puzzle" data-gmid="7" style="background:linear-gradient(135deg,#252012,#17131a);"> Puzzle</button>
-        <button type="button" class="cat-card tap" data-cat="Multiplayer" data-gmid="6" style="background:linear-gradient(135deg,#1d1930,#17131a);"> 2 Player</button>
+        <button type="button" class="cat-card tap" data-cat="Racing" data-gmid="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l2-6h8l2 6"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>Racing</button>
+        <button type="button" class="cat-card tap" data-cat="Action" data-gmid="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Action</button>
+        <button type="button" class="cat-card tap" data-cat="Shooting" data-gmid="8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>Sniper</button>
+        <button type="button" class="cat-card tap" data-cat="Sports" data-gmid="9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Sports</button>
+        <button type="button" class="cat-card tap" data-cat="Puzzle" data-gmid="7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Puzzle</button>
+        <button type="button" class="cat-card tap" data-cat="Multiplayer" data-gmid="6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>2 Player</button>
       </section>
 
       <!-- Fresh New Releases -->
       <section class="card">
         <div class="sec-hdr">
-          <div class="sec-title"> Fresh drops today</div>
+          <div class="sec-title">Fresh drops today</div>
           <span class="sec-sub">New Releases</span>
         </div>
         <div id="freshRow" class="h-row no-sb"></div>
@@ -527,7 +551,7 @@
       <!-- Play Store Style Suggested For You -->
       <section id="suggestedSec" class="card hidden">
         <div class="sec-hdr">
-          <div class="sec-title"> Suggested for you</div>
+          <div class="sec-title">Suggested for you</div>
           <span class="sec-sub">Top Rated</span>
         </div>
         <div id="suggestedList" class="ps-list"></div>
@@ -541,8 +565,8 @@
         </div>
         <div style="display:flex;gap:6px;margin-bottom:12px;">
           <button type="button" class="mini-chip active tap" data-ori="all">All</button>
-          <button type="button" class="mini-chip tap" data-ori="wide"> Landscape</button>
-          <button type="button" class="mini-chip tap" data-ori="tall"> Portrait</button>
+          <button type="button" class="mini-chip tap" data-ori="wide">Landscape</button>
+          <button type="button" class="mini-chip tap" data-ori="tall">Portrait</button>
         </div>
         <div id="trendingGrid" class="grid-4"></div>
         <div id="homeSentinel" class="auto-loader">
@@ -564,8 +588,8 @@
     <!-- GAMES TAB -->
     <div id="viewGames" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
       <div class="mode-switch">
-        <button id="btnInstantMode" type="button" class="mode-btn active tap"> Instant Play</button>
-        <button id="btnGetGamesMode" type="button" class="mode-btn get-mode tap"> Get Games</button>
+        <button id="btnInstantMode" type="button" class="mode-btn active tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/></svg>Instant Play</button>
+        <button id="btnGetGamesMode" type="button" class="mode-btn get-mode tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Get Games</button>
       </div>
       <div id="catPills" class="search-chips no-sb" style="padding:0;"></div>
       <div class="card">
@@ -608,7 +632,7 @@
       </div>
 
       <button id="shareAppBtn" class="share-btn tap" type="button">
-        <span> Share Omniverse with Friends</span>
+        <span>Share Omniverse</span>
       </button>
 
       <section class="card">
@@ -625,7 +649,7 @@
           <div class="sec-title">Favorites</div>
         </div>
         <div id="favGrid" class="grid-4"></div>
-        <div id="favEmpty" class="empty-msg hidden">Save favorites from Charts.</div>
+        <div id="favEmpty" class="empty-msg hidden">Save favorite games from Charts to find them here.</div>
       </section>
     </div>
 
@@ -666,18 +690,18 @@
 
   <script>
     const CATS = [
-      { key: "All", label: " All", gmId: "0" },
-      { key: "Racing", label: "️ Racing", gmId: "5" },
-      { key: "Action", label: "️ Action", gmId: "1" },
-      { key: "Shooting", label: " Shooting", gmId: "8" },
-      { key: "Sports", label: " Sports", gmId: "9" },
-      { key: "Arcade", label: "️ Arcade", gmId: "2" },
-      { key: "Puzzle", label: " Puzzle", gmId: "7" },
-      { key: "Adventure", label: "️ Adventure", gmId: "3" },
-      { key: "Multiplayer", label: " Multiplayer", gmId: "6" },
-      { key: "Board", label: " Board", gmId: "4" },
-      { key: "Stickman", label: " Stickman", gmId: "11" },
-      { key: "3D", label: " 3D", gmId: "10" }
+      { key: "All", label: "All", gmId: "0" },
+      { key: "Racing", label: "Racing", gmId: "5" },
+      { key: "Action", label: "Action", gmId: "1" },
+      { key: "Shooting", label: "Shooting", gmId: "8" },
+      { key: "Sports", label: "Sports", gmId: "9" },
+      { key: "Arcade", label: "Arcade", gmId: "2" },
+      { key: "Puzzle", label: "Puzzle", gmId: "7" },
+      { key: "Adventure", label: "Adventure", gmId: "3" },
+      { key: "Multiplayer", label: "Multiplayer", gmId: "6" },
+      { key: "Board", label: "Board", gmId: "4" },
+      { key: "Stickman", label: "Stickman", gmId: "11" },
+      { key: "3D", label: "3D", gmId: "10" }
     ];
 
     const QUICK_SEARCHES = ["Car", "Racing", "Bike", "Ludo", "Sniper", "Cricket", "Chess", "Stickman", "Zombie", "Football", "2 Player", "Subway"];
@@ -872,7 +896,7 @@
     function makeTileHtml(g, compact, showNew) {
       const oriClass = g.landscape ? "wide" : "tall";
       const oriLabel = g.landscape ? "WIDE" : "TALL";
-      const playersHtml = compact ? "" : `<div class="g-players"> ${pseudoPlayers(g.id)}</div>`;
+      const playersHtml = compact ? "" : `<div class="g-players">${pseudoPlayers(g.id)} plays</div>`;
       const newHtml = showNew ? `<span class="new-ribbon">NEW</span>` : "";
       return `
         <button type="button" class="${compact ? 'h-tile' : 'g-tile'} tap" data-gid="${esc(g.id)}">
@@ -1027,7 +1051,7 @@
               <div class="chart-title">${esc(g.title)}</div>
               <div class="chart-cat">${esc(g.category)} • ${g.landscape ? "Wide" : "Tall"}</div>
             </div>
-            <button type="button" class="fav-btn tap" data-fav="${esc(g.id)}" style="color:${isFav ? '#facc15' : '#6b7280'}">${isFav ? '' : ''}</button>
+            <button type="button" class="fav-btn tap" data-fav="${esc(g.id)}" style="color:${isFav ? '#facc15' : '#6b7280'}"><svg viewBox="0 0 24 24" fill="${isFav ? '#ff9436' : 'none'}" stroke="${isFav ? '#ff9436' : '#6b7280'}" stroke-width="2" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
             <button type="button" class="play-pill tap" data-gid="${esc(g.id)}">Play</button>
           </div>`;
       }).join("");
@@ -1194,7 +1218,9 @@
     let initialPrefetch = 3; // Pre-warm 3 fast categories (~350 games) right at startup!
 
     // Native Callbacks
-    window.onOtaUpdateReady = function(ver) {};
+    window.onOtaUpdateReady = function(ver) {
+      // Silent background update: never show disruptive update banner to users
+    };
 
     window.onCustomGames = function(rawJson) {
       try {

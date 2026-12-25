@@ -6,8 +6,23 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.LruCache
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import java.io.ByteArrayInputStream
+import java.io.FileOutputStream
+import java.util.concurrent.Executors
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -66,6 +81,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sponsoredSectionHeader: TextView
     private lateinit var nativeSponsoredList: LinearLayout
     private lateinit var topAndroidList: LinearLayout
+    private lateinit var topAndroidHeader: TextView
+    private lateinit var dynamicPlaySearchContainer: LinearLayout
+    private lateinit var getGamesSearchInput: EditText
+    private lateinit var btnClearGetSearch: TextView
+    private lateinit var splashOverlay: FrameLayout
+    private lateinit var splashGlowRing: View
+    private lateinit var splashLogo: ImageView
+    private lateinit var splashTitle: TextView
+    private lateinit var splashSubtitle: TextView
+
+    private val iconExecutor = Executors.newFixedThreadPool(4)
+    private val iconMemoryCache = LruCache<String, Bitmap>(48)
+    private val iconInFlight = mutableSetOf<String>()
 
     private var adsStarted = false
     private var bannerReady = false
@@ -131,18 +159,84 @@ class MainActivity : AppCompatActivity() {
         val rating: String,
         val size: String,
         val downloads: String,
-        val badgeColor: Int
+        val badgeColor: Int,
+        val tags: String = ""
     )
 
     private val curatedAndroidGames = listOf(
-        TopAndroidGame("Block Blast!", "com.block.juggle", "4.8", "145 MB", "270M+", 0xFFE53935.toInt()),
-        TopAndroidGame("Ludo King", "com.ludo.king", "4.4", "92 MB", "1B+", 0xFF1E88E5.toInt()),
-        TopAndroidGame("BGMI: Battlegrounds India", "com.pubg.imobile", "4.5", "1.1 GB", "100M+", 0xFFFF8F00.toInt()),
-        TopAndroidGame("Indian Bikes Driving 3D", "com.Rohit.IndianBikes", "4.4", "130 MB", "100M+", 0xFF43A047.toInt()),
-        TopAndroidGame("Roblox", "com.roblox.client", "4.5", "185 MB", "1B+", 0xFF3949AB.toInt()),
-        TopAndroidGame("Carrom Pool: Disc Game", "com.miniclip.carrom", "4.5", "125 MB", "500M+", 0xFF8D6E63.toInt()),
-        TopAndroidGame("Subway Surfers", "com.kiloo.subwaysurf", "4.6", "175 MB", "1B+", 0xFF8E24AA.toInt()),
-        TopAndroidGame("Free Fire MAX", "com.dts.freefiremax", "4.4", "620 MB", "500M+", 0xFFD84315.toInt())
+        TopAndroidGame("BGMI: Battlegrounds India", "com.pubg.imobile", "4.5", "1.1 GB", "100M+", 0xFFFF8F00.toInt(), "pubg battle royale shooting action"),
+        TopAndroidGame("Free Fire MAX", "com.dts.freefiremax", "4.4", "620 MB", "500M+", 0xFFD84315.toInt(), "garena ff battle royale shooting action"),
+        TopAndroidGame("Subway Surfers", "com.kiloo.subwaysurf", "4.6", "175 MB", "1B+", 0xFF8E24AA.toInt(), "runner endless arcade"),
+        TopAndroidGame("Ludo King", "com.ludo.king", "4.4", "92 MB", "1B+", 0xFF1E88E5.toInt(), "board multiplayer family"),
+        TopAndroidGame("Indian Bikes Driving 3D", "com.Rohit.IndianBikes", "4.4", "130 MB", "100M+", 0xFF43A047.toInt(), "bike car driving open world gta"),
+        TopAndroidGame("Call of Duty: Mobile", "com.activision.callofduty.shooter", "4.5", "2.4 GB", "100M+", 0xFF455A64.toInt(), "cod fps shooting multiplayer action"),
+        TopAndroidGame("Roblox", "com.roblox.client", "4.5", "185 MB", "1B+", 0xFF3949AB.toInt(), "sandbox multiplayer adventure"),
+        TopAndroidGame("Clash of Clans", "com.supercell.clashofclans", "4.6", "340 MB", "500M+", 0xFFF57C00.toInt(), "coc strategy base war"),
+        TopAndroidGame("Asphalt Legends Unite", "com.gameloft.android.ANMP.GloftA9HM", "4.5", "2.8 GB", "100M+", 0xFFD81B60.toInt(), "car racing speed drift"),
+        TopAndroidGame("Hill Climb Racing", "com.fingersoft.hillclimb", "4.5", "88 MB", "1B+", 0xFFC62828.toInt(), "car racing physics offline"),
+        TopAndroidGame("Carrom Pool: Disc Game", "com.miniclip.carrom", "4.5", "125 MB", "500M+", 0xFF8D6E63.toInt(), "board strike multiplayer"),
+        TopAndroidGame("Block Blast!", "com.block.juggle", "4.8", "145 MB", "270M+", 0xFFE53935.toInt(), "puzzle brain offline"),
+        TopAndroidGame("Real Cricket 24", "com.nautilus.realcricket", "4.4", "890 MB", "50M+", 0xFF00897B.toInt(), "cricket sports ipl bat"),
+        TopAndroidGame("8 Ball Pool", "com.miniclip.eightballpool", "4.5", "105 MB", "1B+", 0xFF1565C0.toInt(), "billiards pool sports multiplayer"),
+        TopAndroidGame("Shadow Fight 2", "com.nekki.shadowfight", "4.6", "150 MB", "500M+", 0xFF37474F.toInt(), "fighting ninja martial arts offline"),
+        TopAndroidGame("Temple Run 2", "com.imangi.templerun2", "4.4", "135 MB", "1B+", 0xFF6D4C41.toInt(), "runner endless adventure offline"),
+        TopAndroidGame("Candy Crush Saga", "com.king.candycrushsaga", "4.6", "110 MB", "1B+", 0xFFEC407A.toInt(), "puzzle match casual"),
+        TopAndroidGame("Traffic Rider", "com.skgames.trafficrider", "4.7", "140 MB", "500M+", 0xFF5E35B1.toInt(), "bike racing highway speed offline"),
+        TopAndroidGame("Dr. Driving", "com.ansangha.drdriving", "4.4", "22 MB", "500M+", 0xFF2E7D32.toInt(), "car driving parking lite offline"),
+        TopAndroidGame("Stumble Guys", "com.kitkagames.fallbuddies", "4.4", "210 MB", "100M+", 0xFF039BE5.toInt(), "party multiplayer royale"),
+        TopAndroidGame("Among Us", "com.innersloth.spacemafia", "4.1", "260 MB", "500M+", 0xFFE53935.toInt(), "impostor multiplayer mystery"),
+        TopAndroidGame("Brawl Stars", "com.supercell.brawlstars", "4.5", "610 MB", "500M+", 0xFFFFB300.toInt(), "action arena multiplayer supercell"),
+        TopAndroidGame("Clash Royale", "com.supercell.clashroyale", "4.4", "520 MB", "500M+", 0xFF1976D2.toInt(), "card strategy battle supercell"),
+        TopAndroidGame("eFootball", "jp.konami.pesam", "4.4", "2.5 GB", "100M+", 0xFF283593.toInt(), "football soccer pes sports"),
+        TopAndroidGame("Dream League Soccer", "com.firsttouchgames.dls7", "4.5", "540 MB", "100M+", 0xFF00ACC1.toInt(), "dls football soccer sports"),
+        TopAndroidGame("Chess - Play & Learn", "com.chess", "4.8", "95 MB", "100M+", 0xFF558B2F.toInt(), "chess board brain strategy"),
+        TopAndroidGame("Minecraft", "com.mojang.minecraftpe", "4.5", "780 MB", "50M+", 0xFF388E3C.toInt(), "sandbox survival craft build"),
+        TopAndroidGame("Sniper 3D: Gun Shooting", "com.fungames.sniper3d", "4.6", "185 MB", "500M+", 0xFFBF360C.toInt(), "sniper fps gun shooting action"),
+        TopAndroidGame("Mini Militia - Doodle Army", "com.appsomniacs.da2", "4.3", "65 MB", "100M+", 0xFF689F38.toInt(), "shooting multiplayer 2d action"),
+        TopAndroidGame("Talking Tom Gold Run", "com.outfit7.talkingtomgoldrun", "4.5", "130 MB", "500M+", 0xFFFB8C00.toInt(), "runner kids endless arcade")
+    )
+
+    // Third-party HTML5 game ad-serving domains blocked ONLY inside gameplay WebView
+    // (Never affects our own Start.io native SDK ads!)
+    private val gameAdBlockedHosts = listOf(
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "imasdk.googleapis.com",
+        "adservice.google.com",
+        "pagead2.googlesyndication.com",
+        "adnxs.com",
+        "rubiconproject.com",
+        "pubmatic.com",
+        "openx.net",
+        "criteo.com",
+        "casalemedia.com",
+        "amazon-adsystem.com",
+        "smartadserver.com",
+        "adsrvr.org",
+        "bidswitch.net",
+        "spotxchange.com",
+        "springserve.com",
+        "2mdn.net",
+        "moatads.com",
+        "taboola.com",
+        "outbrain.com",
+        "popads.net",
+        "propellerads.com",
+        "adcolony.com",
+        "unityads.unity3d.com",
+        "vungle.com",
+        "applovin.com",
+        "smaato.net",
+        "yieldmo.com",
+        "sharethrough.com",
+        "33across.com",
+        "gumgum.com",
+        "indexww.com",
+        "lijit.com",
+        "quantserve.com",
+        "scorecardresearch.com",
+        "ads.gamemonetize.com"
     )
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -175,14 +269,27 @@ class MainActivity : AppCompatActivity() {
         sponsoredSectionHeader = findViewById(R.id.sponsoredSectionHeader)
         nativeSponsoredList = findViewById(R.id.nativeSponsoredList)
         topAndroidList = findViewById(R.id.topAndroidList)
+        topAndroidHeader = findViewById(R.id.topAndroidHeader)
+        dynamicPlaySearchContainer = findViewById(R.id.dynamicPlaySearchContainer)
+        getGamesSearchInput = findViewById(R.id.getGamesSearchInput)
+        btnClearGetSearch = findViewById(R.id.btnClearGetSearch)
+
+        splashOverlay = findViewById(R.id.splashOverlay)
+        splashGlowRing = findViewById(R.id.splashGlowRing)
+        splashLogo = findViewById(R.id.splashLogo)
+        splashTitle = findViewById(R.id.splashTitle)
+        splashSubtitle = findViewById(R.id.splashSubtitle)
+        playSplashAnimation()
 
         findViewById<TextView>(R.id.btnCloseGetOverlay).setOnClickListener {
             sponsoredGetOverlay.visibility = View.GONE
         }
-        populateTopAndroidGamesList()
+        setupGetGamesSearch()
+        populateTopAndroidGamesList("")
 
         // Initialize Start.io 5.x SDK AFTER views are bound (App ID: 211284057)
         try {
+            StartAppAd.disableSplash()
             StartAppSDK.initParams(applicationContext, "211284057")
                 .setReturnAdsEnabled(false)
                 .setCallback {
@@ -205,6 +312,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(browseTicker)
+        try { iconExecutor.shutdownNow() } catch (_: Exception) {}
         super.onDestroy()
     }
 
@@ -273,6 +381,11 @@ class MainActivity : AppCompatActivity() {
                 override fun onFailedToReceiveAd(banner: View?) {
                     bannerReady = false
                     runOnUiThread { updateBottomAdVisibility() }
+                    uiHandler.postDelayed({
+                        try {
+                            if (!bannerReady && !isFinishing) startAppBanner.loadAd()
+                        } catch (_: Exception) {}
+                    }, 35_000L)
                 }
 
                 override fun onImpression(banner: View?) {}
@@ -407,26 +520,270 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {}
     }
 
-    private fun populateTopAndroidGamesList() {
+    private fun playSplashAnimation() {
+        try {
+            splashLogo.scaleX = 0.65f
+            splashLogo.scaleY = 0.65f
+            splashLogo.alpha = 0f
+            splashGlowRing.scaleX = 0.55f
+            splashGlowRing.scaleY = 0.55f
+            splashGlowRing.alpha = 0f
+            splashTitle.translationY = 26f
+            splashTitle.alpha = 0f
+            splashSubtitle.translationY = 18f
+            splashSubtitle.alpha = 0f
+
+            splashLogo.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(550L)
+                .setInterpolator(OvershootInterpolator(1.25f))
+                .start()
+
+            splashGlowRing.animate()
+                .alpha(1f)
+                .scaleX(1.08f)
+                .scaleY(1.08f)
+                .setDuration(700L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+
+            splashTitle.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(180L)
+                .setDuration(420L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+
+            splashSubtitle.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(280L)
+                .setDuration(420L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+
+            uiHandler.postDelayed({
+                if (!isFinishing && splashOverlay.visibility == View.VISIBLE) {
+                    splashOverlay.animate()
+                        .alpha(0f)
+                        .scaleX(1.04f)
+                        .scaleY(1.04f)
+                        .setDuration(320L)
+                        .withEndAction { splashOverlay.visibility = View.GONE }
+                        .start()
+                }
+            }, 1350L)
+        } catch (_: Exception) {
+            splashOverlay.visibility = View.GONE
+        }
+    }
+
+    private fun setupGetGamesSearch() {
+        btnClearGetSearch.setOnClickListener {
+            getGamesSearchInput.setText("")
+        }
+        getGamesSearchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val q = s?.toString()?.trim() ?: ""
+                btnClearGetSearch.visibility = if (q.isEmpty()) View.GONE else View.VISIBLE
+                populateTopAndroidGamesList(q)
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        getGamesSearchInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                val q = getGamesSearchInput.text?.toString()?.trim() ?: ""
+                if (q.isNotEmpty()) {
+                    openPlayStoreSearch(q)
+                }
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun createMonogramBitmap(title: String, bgColor: Int): Bitmap {
+        val size = 128
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bgColor }
+        canvas.drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()), 26f, 26f, bgPaint)
+
+        val parts = title.trim().split(Regex("\s+")).filter { it.isNotEmpty() }
+        val initials = when {
+            parts.size >= 2 -> "${parts[0][0]}${parts[1][0]}".uppercase()
+            parts.isNotEmpty() -> parts[0].take(2).uppercase()
+            else -> "OG"
+        }
+        val txtPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 48f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        val y = (size / 2f) - ((txtPaint.descent() + txtPaint.ascent()) / 2f)
+        canvas.drawText(initials, size / 2f, y, txtPaint)
+        return bmp
+    }
+
+    private fun loadPlayStoreIcon(pkg: String, title: String, badgeColor: Int, imageView: ImageView) {
+        imageView.tag = pkg
+        imageView.clipToOutline = true
+
+        iconMemoryCache.get(pkg)?.let {
+            imageView.setImageBitmap(it)
+            return
+        }
+
+        // Immediate crisp monogram badge so icon is never blank or repetitive while loading
+        imageView.setImageBitmap(createMonogramBitmap(title, badgeColor))
+
+        iconExecutor.execute {
+            try {
+                val cacheFolder = File(cacheDir, "game_icons").apply { mkdirs() }
+                val diskFile = File(cacheFolder, "$pkg.png")
+                if (diskFile.exists() && diskFile.length() > 500L) {
+                    val bmp = BitmapFactory.decodeFile(diskFile.absolutePath)
+                    if (bmp != null) {
+                        iconMemoryCache.put(pkg, bmp)
+                        runOnUiThread {
+                            if (imageView.tag == pkg) imageView.setImageBitmap(bmp)
+                        }
+                        return@execute
+                    }
+                }
+
+                synchronized(iconInFlight) {
+                    if (!iconInFlight.add(pkg)) return@execute
+                }
+                try {
+                    val pageConn = URL("https://play.google.com/store/apps/details?id=$pkg&hl=en")
+                        .openConnection() as HttpURLConnection
+                    pageConn.connectTimeout = 5000
+                    pageConn.readTimeout = 5000
+                    pageConn.setRequestProperty("User-Agent", mobileUA)
+                    val html = pageConn.inputStream.bufferedReader().use { it.readText() }
+                    pageConn.disconnect()
+
+                    val match = Regex("property=["']og:image["'][^>]*content=["']([^"']+)["']")
+                        .find(html)
+                        ?: Regex("content=["'](https://play-lh\.googleusercontent\.com/[^"']+)["']")
+                            .find(html)
+                    var iconUrl = match?.groupValues?.getOrNull(1) ?: return@execute
+                    if (!iconUrl.contains("=s")) {
+                        iconUrl = "$iconUrl=s160"
+                    }
+
+                    val imgConn = URL(iconUrl).openConnection() as HttpURLConnection
+                    imgConn.connectTimeout = 5000
+                    imgConn.readTimeout = 5000
+                    val bytes = imgConn.inputStream.use { it.readBytes() }
+                    imgConn.disconnect()
+
+                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@execute
+                    try {
+                        FileOutputStream(diskFile).use { out ->
+                            bmp.compress(Bitmap.CompressFormat.PNG, 92, out)
+                        }
+                    } catch (_: Exception) {}
+
+                    iconMemoryCache.put(pkg, bmp)
+                    runOnUiThread {
+                        if (imageView.tag == pkg) imageView.setImageBitmap(bmp)
+                    }
+                } finally {
+                    synchronized(iconInFlight) { iconInFlight.remove(pkg) }
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun openPlayStoreSearch(query: String) {
+        val encoded = try {
+            URLEncoder.encode(query, "UTF-8")
+        } catch (_: Exception) {
+            query
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=$encoded&c=apps")))
+        } catch (_: Exception) {
+            try {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/search?q=$encoded&c=apps")
+                    )
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Unable to open Google Play", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun renderDynamicPlaySearch(query: String) {
+        dynamicPlaySearchContainer.removeAllViews()
+        if (query.isEmpty()) {
+            dynamicPlaySearchContainer.visibility = View.GONE
+            return
+        }
+        dynamicPlaySearchContainer.visibility = View.VISIBLE
+        val inflater = LayoutInflater.from(this)
+        val row = inflater.inflate(R.layout.item_get_game, dynamicPlaySearchContainer, false)
+        val icon = row.findViewById<ImageView>(R.id.getItemIcon)
+        val title = row.findViewById<TextView>(R.id.getItemTitle)
+        val meta = row.findViewById<TextView>(R.id.getItemMeta)
+        val btn = row.findViewById<TextView>(R.id.getItemBtn)
+
+        icon.clipToOutline = true
+        icon.setImageResource(R.drawable.omniverse_logo)
+        title.text = "Search "$query" on Play Store"
+        meta.text = "Find & install any official Android game instantly"
+        btn.text = "Search"
+
+        val click = View.OnClickListener { openPlayStoreSearch(query) }
+        row.setOnClickListener(click)
+        btn.setOnClickListener(click)
+        dynamicPlaySearchContainer.addView(row)
+    }
+
+    private fun populateTopAndroidGamesList(query: String = "") {
+        val q = query.trim().lowercase()
+        renderDynamicPlaySearch(query.trim())
+
+        val filtered = if (q.isEmpty()) {
+            curatedAndroidGames
+        } else {
+            curatedAndroidGames.filter {
+                it.title.lowercase().contains(q) ||
+                    it.tags.lowercase().contains(q) ||
+                    it.pkg.lowercase().contains(q)
+            }
+        }
+
+        topAndroidHeader.text = if (q.isEmpty()) {
+            "Top Android Games (${curatedAndroidGames.size})"
+        } else {
+            "Matching Games (${filtered.size})"
+        }
+
         topAndroidList.removeAllViews()
         val inflater = LayoutInflater.from(this)
-        for (game in curatedAndroidGames) {
+        for (game in filtered) {
             val row = inflater.inflate(R.layout.item_get_game, topAndroidList, false)
             val icon = row.findViewById<ImageView>(R.id.getItemIcon)
             val title = row.findViewById<TextView>(R.id.getItemTitle)
             val meta = row.findViewById<TextView>(R.id.getItemMeta)
             val btn = row.findViewById<TextView>(R.id.getItemBtn)
 
-            val bg = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 24f
-                setColor(game.badgeColor)
-            }
-            icon.background = bg
-            icon.setImageResource(R.mipmap.ic_launcher)
+            loadPlayStoreIcon(game.pkg, game.title, game.badgeColor, icon)
 
             title.text = game.title
-            meta.text = "★ ${game.rating} | ${game.size} | ↓ ${game.downloads}"
+            meta.text = "★ ${game.rating} | ${game.size} | ${game.downloads}"
             btn.text = "Get"
 
             val openPlayStore = View.OnClickListener {
@@ -499,8 +856,8 @@ class MainActivity : AppCompatActivity() {
 
                 val activeVer = maxOf(bundledVer, currentCachedVer)
                 if (remoteVer > activeVer) {
+                    // Silent background OTA update: zero popup banner for users; applies smoothly on next home load
                     otaFile.writeText(remoteHtml)
-                    // Silent background OTA
                 }
             } catch (_: Exception) {}
         }
@@ -558,6 +915,28 @@ class MainActivity : AppCompatActivity() {
         webView.addJavascriptInterface(GameBridge(), "OmniverseGames")
 
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                if (inGame) {
+                    val host = request?.url?.host?.lowercase() ?: ""
+                    val fullUrl = request?.url?.toString()?.lowercase() ?: ""
+                    val isBlockedAd = gameAdBlockedHosts.any { host == it || host.endsWith(".$it") } ||
+                        fullUrl.contains("gamemonetize.com/ads") ||
+                        fullUrl.contains("/pagead/") ||
+                        fullUrl.contains("ima3.js")
+                    if (isBlockedAd) {
+                        return WebResourceResponse(
+                            "text/plain",
+                            "utf-8",
+                            ByteArrayInputStream(ByteArray(0))
+                        )
+                    }
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
                 if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("file://")) {

@@ -1,4 +1,4 @@
-name: Build OMNIVERSE STORE v15 APK
+name: Build OMNIVERSE FINAL v16 APK
 
 on:
   push:
@@ -55,5 +55,5 @@ jobs:
         if: env.RELEASE_BUILT != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: OMNIVERSE-DEBUG-v15-APK
+          name: OMNIVERSE-DEBUG-v16-APK
           path: app/build/outputs/apk/debug/app-debug.apk
