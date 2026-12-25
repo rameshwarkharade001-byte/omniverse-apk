@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- OMNIVERSE_UI_VERSION: 17 -->
+<!-- OMNIVERSE_UI_VERSION: 18 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -734,24 +734,20 @@
 
     // Only VERIFIED high-density GameMonetize category IDs (0..12) = ZERO empty slow requests!
     const FAST_QUEUE = [
-      { cat: "0", pop: "newest", tag: "gamemonetize_new" },
+      { cat: "10", pop: "mostplayed", tag: "gamemonetize_3d" },
       { cat: "5", pop: "mostplayed", tag: "gm_5" },
-      { cat: "1", pop: "mostplayed", tag: "gm_1" },
       { cat: "8", pop: "mostplayed", tag: "gm_8" },
+      { cat: "1", pop: "mostplayed", tag: "gm_1" },
+      { cat: "10", pop: "newest", tag: "gamemonetize_new" },
       { cat: "9", pop: "mostplayed", tag: "gm_9" },
-      { cat: "2", pop: "mostplayed", tag: "gm_2" },
-      { cat: "4", pop: "mostplayed", tag: "gm_4" },
       { cat: "6", pop: "mostplayed", tag: "gm_6" },
-      { cat: "7", pop: "mostplayed", tag: "gm_7" },
       { cat: "3", pop: "mostplayed", tag: "gm_3" },
-      { cat: "10", pop: "mostplayed", tag: "gm_10" },
-      { cat: "11", pop: "mostplayed", tag: "gm_11" },
-      { cat: "12", pop: "mostplayed", tag: "gm_12" },
       { cat: "5", pop: "newest", tag: "gm_5n" },
-      { cat: "1", pop: "newest", tag: "gm_1n" },
       { cat: "8", pop: "newest", tag: "gm_8n" },
-      { cat: "9", pop: "newest", tag: "gm_9n" },
-      { cat: "2", pop: "newest", tag: "gm_2n" }
+      { cat: "1", pop: "newest", tag: "gm_1n" },
+      { cat: "11", pop: "mostplayed", tag: "gm_11" },
+      { cat: "2", pop: "mostplayed", tag: "gm_2" },
+      { cat: "9", pop: "newest", tag: "gm_9n" }
     ];
 
     let allGames = [];
@@ -827,7 +823,24 @@
           searchBlob: (title + " " + category + " " + tags).toLowerCase(),
           landscape: w > h * 1.06
         };
-      }).filter(g => g.url && g.thumb);
+      }).filter(g => {
+        if (!g.url || !g.thumb) return false;
+        const b = g.searchBlob;
+        const spam = ["coloring","dress up","makeover","princess","makeup","nail","hair salon","cooking","jigsaw","solitaire","mahjong","baby hazel","word search","crossword","spot the difference","fashion"];
+        return !spam.some(w => b.includes(w));
+      }).sort((a, b) => {
+        const boost = (x) => {
+          let sc = 0;
+          const t = x.searchBlob;
+          if (t.includes("3d") || t.includes("webgl") || t.includes("unity")) sc += 40;
+          if (t.includes("racing") || t.includes("drift") || t.includes("car") || t.includes("moto") || t.includes("bike") || t.includes("formula")) sc += 25;
+          if (t.includes("sniper") || t.includes("fps") || t.includes("shooter") || t.includes("gun") || t.includes("gta") || t.includes("zombie") || t.includes("commando")) sc += 25;
+          if (t.includes("simulator") || t.includes("stunt") || t.includes("offroad") || t.includes("parkour") || t.includes("obby")) sc += 18;
+          if (x.landscape) sc += 10;
+          return sc;
+        };
+        return boost(b) - boost(a);
+      });
     }
 
     function addGames(items, sourceTag) {
@@ -843,7 +856,7 @@
         }
       });
       if (added > 0 && allGames.length <= 160) {
-        try { localStorage.setItem("omni_cache_v9", JSON.stringify(allGames.slice(0, 64))); } catch (e) {}
+        try { localStorage.setItem("omni_cache_v18", JSON.stringify(allGames.slice(0, 64))); } catch (e) {}
       }
       return added;
     }
@@ -1421,7 +1434,7 @@
     switchTab("Home");
 
     try {
-      const cached = JSON.parse(localStorage.getItem("omni_cache_v9") || "[]");
+      const cached = JSON.parse(localStorage.getItem("omni_cache_v18") || "[]");
       if (cached.length) {
         addGames(shuffleArr(cached), "cache");
         updateCountersAndShelves();
