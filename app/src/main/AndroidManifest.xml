@@ -31,5 +31,7 @@
         <receiver
             android:name=".DailyGameNotificationReceiver"
             android:exported="false" />
+    
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7464989654375262~6281847907"/>
     </application>
 </manifest>

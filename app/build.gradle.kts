@@ -11,8 +11,8 @@ android {
         applicationId = "com.omniverse.superapp"
         minSdk = 24
         targetSdk = 34
-        versionCode = 18
-        versionName = "18.0.0"
+        versionCode = 19
+        versionName = "19.0.0"
     }
 
     signingConfigs {
@@ -55,5 +55,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("com.startapp:inapp-sdk:5.2.4")
+    implementation("com.google.android.gms:play-services-ads:23.0.0")
 }
