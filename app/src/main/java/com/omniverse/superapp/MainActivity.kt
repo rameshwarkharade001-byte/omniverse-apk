@@ -391,7 +391,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread { updateBottomAdVisibility() }
                     uiHandler.postDelayed({
                         try {
-                            if (!bannerReady && !isFinishing) // startAppBanner disabled
+                            if (!bannerReady && !isFinishing) Unit
                         } catch (_: Exception) {}
                     }, 35_000L)
                 }
@@ -399,7 +399,7 @@ class MainActivity : AppCompatActivity() {
                 override fun onImpression(banner: View?) {}
                 override fun onClick(banner: View?) {}
             })
-            // startAppBanner disabled
+            Unit
         } catch (_: Exception) {}
     }
 
