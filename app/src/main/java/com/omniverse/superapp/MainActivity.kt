@@ -48,6 +48,16 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.startapp.sdk.ads.banner.Banner
+import com.startapp.sdk.ads.banner.BannerListener
+import com.startapp.sdk.ads.nativead.NativeAdDetails
+import com.startapp.sdk.ads.nativead.NativeAdPreferences
+import com.startapp.sdk.ads.nativead.StartAppNativeAd
+import com.startapp.sdk.adsbase.Ad
+import com.startapp.sdk.adsbase.StartAppAd
+import com.startapp.sdk.adsbase.StartAppSDK
+import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener
+import com.startapp.sdk.adsbase.adlisteners.AdEventListener
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -100,7 +110,7 @@ class MainActivity : AppCompatActivity() {
     private var gameOpenTimeMs = 0L
 
     // Smart Anti-Spam Monetization State (remotely tunable via config.json)
-        // removed Start.io: private var videoInterstitial: StartAppAd? = null
+    private var videoInterstitial: StartAppAd? = null
     private var interstitialReady = false
     private var nativeAd: StartAppNativeAd? = null
     private var sponsoredAdsList: List<NativeAdDetails> = emptyList()
@@ -287,8 +297,8 @@ class MainActivity : AppCompatActivity() {
 
         // Initialize Start.io 5.x SDK AFTER views are bound (App ID: 211284057)
         try {
-        // removed Start.io: StartAppAd.disableSplash()
-        // removed Start.io: StartAppSDK.initParams(applicationContext, "211284057")
+            StartAppAd.disableSplash()
+            // Start.io disabled
                 .setReturnAdsEnabled(false)
                 .setCallback {
                     runOnUiThread { startAdsOnce() }
@@ -351,7 +361,7 @@ class MainActivity : AppCompatActivity() {
             startAppBanner.visibility = View.GONE
         } else if (bannerReady) {
             sponsoredAdCard.visibility = View.GONE
-            startAppBanner.visibility = View.VISIBLE
+            startAppBanner.visibility = View.GONE
         } else {
             // Zero empty black strip when no ad is filled!
             sponsoredAdCard.visibility = View.GONE
@@ -381,7 +391,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread { updateBottomAdVisibility() }
                     uiHandler.postDelayed({
                         try {
-                            if (!bannerReady && !isFinishing) startAppBanner.loadAd()
+                            if (!bannerReady && !isFinishing) // startAppBanner disabled
                         } catch (_: Exception) {}
                     }, 35_000L)
                 }
@@ -389,16 +399,16 @@ class MainActivity : AppCompatActivity() {
                 override fun onImpression(banner: View?) {}
                 override fun onClick(banner: View?) {}
             })
-            startAppBanner.loadAd()
+            // startAppBanner disabled
         } catch (_: Exception) {}
     }
 
     private fun preloadVideoInterstitial() {
         try {
             interstitialReady = false
-        // removed Start.io: val adObj = StartAppAd(this)
+            val adObj = StartAppAd(this)
             videoInterstitial = adObj
-        // removed Start.io: adObj.loadAd(StartAppAd.AdMode.VIDEO, object : AdEventListener {
+            adObj.loadAd(StartAppAd.AdMode.VIDEO, object : AdEventListener {
                 override fun onReceiveAd(ad: Ad) {
                     interstitialReady = true
                 }
@@ -406,7 +416,7 @@ class MainActivity : AppCompatActivity() {
                 override fun onFailedToReceiveAd(ad: Ad?) {
                     // Fallback to standard 5-10s skippable fullscreen interstitial
                     try {
-        // removed Start.io: adObj.loadAd(StartAppAd.AdMode.AUTOMATIC, object : AdEventListener {
+                        adObj.loadAd(StartAppAd.AdMode.AUTOMATIC, object : AdEventListener {
                             override fun onReceiveAd(a: Ad) { interstitialReady = true }
                             override fun onFailedToReceiveAd(a: Ad?) { interstitialReady = false }
                         })
