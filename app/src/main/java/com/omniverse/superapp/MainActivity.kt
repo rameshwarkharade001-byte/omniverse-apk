@@ -987,6 +987,7 @@ class MainActivity : AppCompatActivity() {
                 view: WebView?,
                 request: WebResourceRequest?
             ): WebResourceResponse? {
+                if (AdMobManager.isAdUrl(request?.url?.toString())) return AdMobManager.emptyAdResponse()
                 if (inGame) {
                     val host = request?.url?.host?.lowercase() ?: ""
                     val fullUrl = request?.url?.toString()?.lowercase() ?: ""
