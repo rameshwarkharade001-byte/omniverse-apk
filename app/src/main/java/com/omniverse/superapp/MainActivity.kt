@@ -301,9 +301,9 @@ class MainActivity : AppCompatActivity() {
             // Start.io disabled
         // .setReturnAdsEnabled(false)
         // .setCallback {
-                    runOnUiThread { startAdsOnce() }
-                }
-                .init()
+        // runOnUiThread { startAdsOnce() }
+        // }
+        // .init()
         } catch (_: Exception) {}
         uiHandler.postDelayed({ startAdsOnce() }, 1800L)
 
