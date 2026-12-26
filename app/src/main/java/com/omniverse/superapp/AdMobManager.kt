@@ -18,6 +18,7 @@ import com.google.android.gms.ads.*
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import java.io.ByteArrayInputStream
 
@@ -232,6 +233,7 @@ object AdMobManager {
                     nativeContainer?.postDelayed({ loadNativeAd(activity) }, 15000L)
                 }
             })
+            .withNativeAdOptions(NativeAdOptions.Builder().build())
             .build()
         loader.loadAd(AdRequest.Builder().build())
     }

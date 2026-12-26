@@ -1507,9 +1507,10 @@
     if (!window.AdBridge) return;
     var fav = document.getElementById('favEmpty');
     var p = fav ? fav.parentElement : null;
-    var show = !!(p && p.offsetParent !== null);
+    var r = p ? p.getBoundingClientRect() : null;
+    var show = !!(r && r.width > 0 && r.height > 0 && r.left >= 0 && r.left < window.innerWidth && r.top < window.innerHeight && r.bottom > 0);
     if (show !== last) { last = show; window.AdBridge.showNative(show); }
-  }, 400);
+  }, 300);
 })();
 </script>
 </body>
