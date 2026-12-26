@@ -903,6 +903,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadHomePage() {
+        AdMobManager.onReturnHome(this)
         webView.loadUrl(getActiveHomeUrl())
     }
 
@@ -1164,6 +1165,7 @@ class MainActivity : AppCompatActivity() {
     inner class GameBridge {
         @JavascriptInterface
         fun openGame(name: String, url: String, landscape: Boolean) {
+        AdMobManager.markGameStarted()
             runOnUiThread {
                 inGame = true
                 gameOpenTimeMs = System.currentTimeMillis()
@@ -1173,7 +1175,7 @@ class MainActivity : AppCompatActivity() {
                 setImmersiveFullscreen(true)
                 if (landscape) {
                     isLandscape = true
-                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                 } else {
                     isLandscape = false
                     requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

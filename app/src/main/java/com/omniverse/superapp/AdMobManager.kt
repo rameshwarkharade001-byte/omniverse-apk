@@ -15,16 +15,19 @@ object AdMobManager {
     private const val INTERSTITIAL_ID = "ca-app-pub-7464989654375262/8648156794"
     private const val NATIVE_ID = "ca-app-pub-7464989654375262/8161995789"
 
+    private var bannerView: AdView? = null
     private var interstitialAd: InterstitialAd? = null
     var cachedNativeAd: NativeAd? = null
     private var gameCount = 0
+    private var inGame = false
 
     private val blockedHosts = listOf(
         "doubleclick.net", "googlesyndication.com", "adservice.google",
         "unityads.unity3d.com", "applovin.com", "vungle.com", "ironsrc.com",
         "startappservice.com", "startappexchange.com", "gamedistribution.com/ads",
         "imasdk.googleapis.com", "pagead2.googlesyndication.com",
-        "adnxs.com", "taboola.com", "outbrain.com", "criteo.com", "pubmatic.com"
+        "adnxs.com", "taboola.com", "outbrain.com", "criteo.com", "pubmatic.com",
+        "adsafeprotected.com", "moatads.com", "rubiconproject.com", "openx.net"
     )
 
     fun isAdUrl(url: String?): Boolean {
@@ -58,8 +61,15 @@ object AdMobManager {
             adUnitId = BANNER_ID
             layoutParams = oldBanner.layoutParams
         }
+        bannerView = adView
         parent.addView(adView, index)
         adView.loadAd(AdRequest.Builder().build())
+    }
+
+    fun setBannerVisible(visible: Boolean) {
+        bannerView?.post {
+            bannerView?.visibility = if (visible) View.VISIBLE else View.GONE
+        }
     }
 
     fun loadInterstitial(activity: Activity) {
@@ -80,7 +90,15 @@ object AdMobManager {
         loader.loadAd(AdRequest.Builder().build())
     }
 
-    fun onGameFinished(activity: Activity) {
+    fun markGameStarted() {
+        inGame = true
+        setBannerVisible(false)
+    }
+
+    fun onReturnHome(activity: Activity) {
+        setBannerVisible(true)
+        if (!inGame) return
+        inGame = false
         gameCount++
         if (gameCount >= 2 && interstitialAd != null) {
             gameCount = 0
@@ -90,5 +108,9 @@ object AdMobManager {
         } else if (interstitialAd == null) {
             loadInterstitial(activity)
         }
+    }
+
+    fun onGameFinished(activity: Activity) {
+        onReturnHome(activity)
     }
 }
