@@ -299,8 +299,8 @@ class MainActivity : AppCompatActivity() {
         try {
             StartAppAd.disableSplash()
             // Start.io disabled
-                .setReturnAdsEnabled(false)
-                .setCallback {
+        // .setReturnAdsEnabled(false)
+        // .setCallback {
                     runOnUiThread { startAdsOnce() }
                 }
                 .init()
