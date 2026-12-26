@@ -33,6 +33,7 @@ object AdMobManager {
     private var gameCount = 0
     private var inGame = false
     private var meTabVisible = false
+    private var appActivity: Activity? = null
 
     private val blockedHosts = listOf(
         "doubleclick.net", "googlesyndication.com", "adservice.google",
@@ -61,6 +62,7 @@ object AdMobManager {
     }
 
     fun init(activity: Activity) {
+        appActivity = activity
         MobileAds.initialize(activity) {
             activity.runOnUiThread {
                 attachBannerInLayout(activity)
@@ -194,7 +196,11 @@ object AdMobManager {
 
     fun setNativeVisible(visible: Boolean) {
         meTabVisible = visible
+        if (visible && cachedNativeAd == null) {
+            appActivity?.let { loadNativeAd(it) }
+        }
         nativeContainer?.post {
+            nativeContainer?.bringToFront()
             nativeContainer?.visibility =
                 if (visible && !inGame && cachedNativeAd != null) View.VISIBLE else View.GONE
         }
@@ -221,6 +227,11 @@ object AdMobManager {
                 cachedNativeAd = ad
                 activity.runOnUiThread { renderNativeAd(activity, ad) }
             }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(err: LoadAdError) {
+                    nativeContainer?.postDelayed({ loadNativeAd(activity) }, 15000L)
+                }
+            })
             .build()
         loader.loadAd(AdRequest.Builder().build())
     }
