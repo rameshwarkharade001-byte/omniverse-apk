@@ -308,6 +308,7 @@ class MainActivity : AppCompatActivity() {
         uiHandler.postDelayed({ startAdsOnce() }, 1800L)
 
         setupWebView()
+        webView.addJavascriptInterface(AdMobManager.AdBridge(), "AdBridge")
         setupAssistBar()
         setupBackHandler()
         setupDailyNotifications()

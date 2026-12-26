@@ -11,8 +11,8 @@ android {
         applicationId = "com.omniverse.superapp"
         minSdk = 24
         targetSdk = 34
-        versionCode = 21
-        versionName = "21.0.0"
+        versionCode = 22
+        versionName = "22.0.0"
     }
 
     signingConfigs {

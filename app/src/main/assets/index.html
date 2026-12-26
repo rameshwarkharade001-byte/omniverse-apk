@@ -1499,5 +1499,18 @@
       fetchNextFromQueue();
     }
   </script>
+
+<script>
+(function(){
+  var last = null;
+  setInterval(function(){
+    if (!window.AdBridge) return;
+    var fav = document.getElementById('favEmpty');
+    var p = fav ? fav.parentElement : null;
+    var show = !!(p && p.offsetParent !== null);
+    if (show !== last) { last = show; window.AdBridge.showNative(show); }
+  }, 400);
+})();
+</script>
 </body>
 </html>
