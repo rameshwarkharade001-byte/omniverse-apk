@@ -76,7 +76,7 @@ object AdMobManager {
                 attachBannerInLayout(activity)
                 setupNativeContainer(activity)
                 loadInterstitial(activity)
-                loadNativeAd(activity)
+                // MREC active
             }
         }
     }
@@ -121,15 +121,19 @@ object AdMobManager {
         val box = FrameLayout(activity).apply {
             visibility = View.GONE
             layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             ).apply {
-                leftMargin = (14 * d).toInt()
-                rightMargin = (14 * d).toInt()
-                bottomMargin = (140 * d).toInt()
+                bottomMargin = (135 * d).toInt()
             }
         }
+        val mrec = AdView(activity).apply {
+            setAdSize(AdSize.MEDIUM_RECTANGLE)
+            adUnitId = BANNER_ID
+        }
+        box.addView(mrec)
+        mrec.loadAd(AdRequest.Builder().build())
         nativeContainer = box
         root.addView(box)
     }
@@ -220,7 +224,7 @@ object AdMobManager {
         // Auto-refresh video native ad every 45s while Me tab is open
         container.postDelayed({
             if (meTabVisible && !inGame && !activity.isFinishing) {
-                loadNativeAd(activity)
+                // MREC active
             }
         }, 45000L)
     }
@@ -233,7 +237,7 @@ object AdMobManager {
         nativeContainer?.post {
             nativeContainer?.bringToFront()
             nativeContainer?.visibility =
-                if (visible && !inGame && cachedNativeAd != null) View.VISIBLE else View.GONE
+                if (visible && !inGame) View.VISIBLE else View.GONE
         }
     }
 
@@ -265,7 +269,7 @@ object AdMobManager {
             .withNativeAdOptions(nativeOpts)
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(err: LoadAdError) {
-                    nativeContainer?.postDelayed({ loadNativeAd(activity) }, 15000L)
+                    nativeContainer?.postDelayed({ // MREC active }, 15000L)
                 }
             })
             .build()
